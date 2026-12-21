@@ -111,6 +111,28 @@ def movie(path, opening, audio=False):
     return [p["data_hash"] for p in packets]
 
 
+def demo(binary, work):
+    # No files from the checkout or external programs are needed by the renderer.
+    out = work / "My Clips"
+    title = "-- Hello $HOME 🌊"
+    args = (binary, "demo", "--output", out, "--")
+    run(*args, "bad*title", reject="printable characters", native_only=True)
+    check(not out.exists(), "invalid title created output")
+    report = json.loads(run(*args, title, native_only=True))
+    check((report["frames"], report["fps"], report["duration"]) == (120, 30, 4), "demo timing")
+    scene = Path(report["scene"])
+    check(scene.is_absolute() and scene.parent.parent == out.resolve(), "unexpected demo directory")
+    check(Path(report["cli"]).samefile(binary), "unexpected CLI path")
+    spec = json.loads(scene.read_text())
+    check(spec["scenes"][0]["layers"][-1]["text"] == title, "literal demo title changed")
+    check((scene.parent / spec["$schema"]).is_file(), "missing demo schema")
+    check(Path(report["preview"]).read_bytes().startswith(b"\x89PNG"), "invalid demo preview")
+    stream = json.loads(run("ffprobe", "-v", "error", "-count_frames", "-show_streams",
+                            "-of", "json", report["video"]))["streams"][0]
+    check((stream["codec_name"], stream["width"], stream["height"],
+           stream["nb_read_frames"]) == ("h264", 1080, 1080, "120"), "incorrect demo video")
+
+
 def smoke(binary, work):
     assets, jobs, out = work / "assets", work / "jobs", work / "out"
     assets.mkdir()
@@ -166,6 +188,7 @@ if __name__ == "__main__":
         (ROOT / "build").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="smoke-", dir=ROOT / "build") as directory:
             smoke(args.binary.resolve(), Path(directory))
+            demo(args.binary.resolve(), Path(directory))
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
         raise SystemExit(f"smoke: {error}")
-    print("Passed media playback, compositing, both encoders, audio, PTS, batch reuse and file safety.")
+    print("Passed standalone demo, media playback, compositing, both encoders, audio, PTS, batch reuse and file safety.")

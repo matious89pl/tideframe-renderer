@@ -6,7 +6,7 @@ Render motion graphics from JSON on an Apple Silicon Mac. A single Rust CLI turn
 
 ## Make your first clip with a coding agent
 
-Paste this into Codex, Claude Code or another agent with terminal access on your **Apple Silicon Mac**. Replace `Hello Motion` with your product name. The [starter](#setup) uses Apple command line tools, stable Rust and Python 3.9+.
+Paste this into Codex, Claude Code or another agent with terminal access on your **Apple Silicon Mac**. Replace `Hello Motion` with your product name. The [starter](#setup) uses Apple command line tools and stable Rust.
 
 ```text
 Clone https://github.com/matious89pl/tideframe-renderer into a new folder on my Mac, read AGENTS.md and run ./scripts/quickstart -- 'Hello Motion' to install locally. Check the preview and give me the MP4, PNG and editable JSON.
@@ -20,7 +20,7 @@ git clone --depth 1 https://github.com/matious89pl/tideframe-renderer.git && cd 
 
 The [script](scripts/quickstart) installs the CLI inside the checkout and renders a four-second clip at 1080 × 1080 and 30 fps. It prints full paths to `scene.json`, `preview.png` and `studio.mp4` in a new `build/clip-…/` folder. Each run preserves your earlier clips. Use up to 24 characters without asterisks.
 
-To use the installed CLI in the examples below, run `tf=./build/tools/bin/tideframe` in the cloned directory.
+To use the installed CLI in the examples below, run `tf=./build/tools/bin/tideframe` in the cloned directory. Once built, `"$tf" demo -- 'Hello Motion'` also works outside the checkout. It embeds the starter and its JSON Schema. By default it creates a new folder in `~/Movies/Tideframe`. Pass `--output DIR` before `--` to choose a different location.
 
 **Make the second clip** by sending this follow-up in the same conversation.
 
@@ -32,7 +32,7 @@ The agent edits the JSON and Tideframe renders it locally. Agents can read the [
 
 ## Setup
 
-Use macOS 13 or later on Apple Silicon with Git, [Apple command line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) and [stable Rust](https://rustup.rs/). The starter also uses Python 3.9+ with the standard library. The first build downloads Rust dependencies. Rendering works offline.
+Use macOS 13 or later on Apple Silicon with Git, [Apple command line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) and [stable Rust](https://rustup.rs/). The first build downloads Rust dependencies. Rendering works offline.
 
 - If the Apple tools are missing, run `xcode-select --install` and finish the macOS installer.
 - If rustup is already installed without a stable toolchain, run `rustup toolchain install stable`.
@@ -44,7 +44,7 @@ Use macOS 13 or later on Apple Silicon with Git, [Apple command line tools](http
 
 [Open the scene file](fixtures/cinema.json) · [Layer guide](docs/layers.md) · [JSON Schema](schema/tideframe.schema.json) · [Benchmarks](docs/benchmarks.md)
 
-From the root of the checkout, use this standalone build to render the film above without Python. If you already set `tf` after the quickstart, skip the first two lines.
+From the root of the checkout, use this standalone build to render the film above. If you already set `tf` after the quickstart, skip the first two lines.
 
 ```sh
 ./scripts/cargo build --locked --release --target-dir target

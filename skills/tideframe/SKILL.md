@@ -9,8 +9,8 @@ Use the user's existing project if available. For a new checkout, clone `https:/
 
 ## Choose a starting point
 
-- **First try.** With stable Rust, Apple command line tools and Python 3.9+, run `./scripts/quickstart -- 'Hello Motion'` with a short title. The JSON response gives `cli`, `scene`, `preview` and `video` paths. Inspect the preview. Each run makes a fresh square animation.
-- **Existing clip.** Use the existing CLI and JSON. Preserve the previous version unless replacement was requested. The quickstart starts from the template each time. If you move the scene to a different directory depth, update its relative `$schema` link.
+- **First try.** With stable Rust and Apple command line tools, run `./scripts/quickstart -- 'Hello Motion'` with a short title. The JSON response gives `cli`, `scene`, `preview` and `video` paths. Inspect the preview. Each run makes a fresh square animation.
+- **Existing clip.** Use the existing CLI and JSON. Preserve the previous version unless replacement was requested. The demo starts from the template each time. Keep `tideframe.schema.json` beside the scene when you move it.
 - **Custom brief.** Use an installed CLI or run `./scripts/cargo build --locked --release --target-dir target` and use `./target/release/tideframe`. Start from the closest scene in `fixtures/`. Studio is a square loop, Cinema uses six landscape scenes and Showreel embeds a local MP4.
 
 ## Compose

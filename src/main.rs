@@ -1,3 +1,5 @@
+mod demo;
+
 use std::{env, fs, path::Path, process::ExitCode};
 use tideframe::{
     Composition, batch,
@@ -6,6 +8,7 @@ use tideframe::{
 };
 
 const HELP: &str = "Tideframe · local Apple Silicon renderer
+  tideframe demo [--output DIR] [--] [TITLE]
   tideframe inspect FILE.json [--json]
   tideframe profile FILE.json [--assets DIR] [--size WxH]
   tideframe still FILE.json FRAME OUT.png [--assets DIR] [--size WxH]
@@ -116,6 +119,7 @@ fn run() -> Result<(), String> {
             println!("tideframe {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
+        [cmd, rest @ ..] if cmd == "demo" => demo::run(rest),
         [cmd, input] if cmd == "inspect" => inspect(load(input)?, false),
         [cmd, input, flag] if cmd == "inspect" && flag == "--json" => inspect(load(input)?, true),
         [cmd, input, rest @ ..] if cmd == "profile" => {

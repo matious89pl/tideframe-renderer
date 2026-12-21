@@ -14,7 +14,7 @@ This installs the CLI at `build/tools/bin/tideframe` in this checkout, makes a f
 
 Read the JSON on stdout. `cli`, `scene`, `preview` and `video` are absolute paths. Expect 120 frames at 30 fps, four seconds and 1080 × 1080 pixels. Open the preview if you can, check title fit and contrast, and return the MP4, preview and editable scene. Distinguish automated checks from anything you saw yourself.
 
-The starter needs macOS 13 or later, an arm64 terminal, Apple command line tools, stable Rust and Python 3.9+ with no extra packages. If a prerequisite is missing, identify it and use the [setup notes](README.md#setup). On a host without Apple Silicon, you can still author JSON. Say which outputs remain unrendered.
+The starter needs macOS 13 or later, an arm64 terminal, Apple command line tools and stable Rust. If a prerequisite is missing, identify it and use the [setup notes](README.md#setup). On a host without Apple Silicon, you can still author JSON. Say which outputs remain unrendered.
 
 ## New scenes and revisions
 

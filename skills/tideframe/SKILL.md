@@ -5,17 +5,22 @@ description: Install and use Tideframe to author, preview, revise or batch rende
 
 # Tideframe
 
-Use the user's existing project if available. For a new checkout, clone `https://github.com/matious89pl/tideframe-renderer.git` into a fresh directory. Run the commands below from the checkout. The source and output paths may be absolute. Rendering needs Apple Silicon and macOS 13 or newer.
+Use the user's existing project and renderer when available. Rendering needs Apple Silicon and macOS 13 or newer. A signed installation uses `tf="$HOME/.local/bin/tideframe"`. Check `"$tf" --version`. No source checkout is needed.
 
 ## Choose a starting point
 
-- **First try.** With stable Rust and Apple command line tools, run `./scripts/quickstart -- 'Hello Motion'` with a short title. The JSON response gives `cli`, `scene`, `preview` and `video` paths. Inspect the preview. Each run makes a fresh square animation.
-- **Existing clip.** Use the existing CLI and JSON. Preserve the previous version unless replacement was requested. The demo starts from the template each time. Keep `tideframe.schema.json` beside the scene when you move it.
-- **Custom brief.** Use an installed CLI or run `./scripts/cargo build --locked --release --target-dir target` and use `./target/release/tideframe`. Start from the closest scene in `fixtures/`. Studio is a square loop, Cinema uses six landscape scenes and Showreel embeds a local MP4.
+- **Install.** If the user requests installation, follow the [agent guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/AGENTS.md) and review the [installer](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh). Use the command below to install without rendering. Stop on any trust error.
+- **First clip.** Run `"$tf" demo -- 'Hello Motion'` with the user's title as one literal argument, up to 24 printable characters without asterisks. The JSON gives `cli`, `scene`, `preview` and `video` paths. Inspect the preview.
+- **Existing clip.** Edit the previous scene, preserving the original and its assets. The demo starts over each time. Keep `tideframe.schema.json` beside a moved scene.
+- **Custom brief.** Start from [Studio](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/studio.json) for a square loop, [Cinema](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/cinema.json) for a six-scene landscape film or [Showreel](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/showreel.json) to embed a local MP4. Download the individual JSON files you need.
+
+```sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh)"
+```
 
 ## Compose
 
-Read `docs/layers.md` and consult `schema/tideframe.schema.json` in that checkout. Each scene uses `"kind": "layers"`. Draw layers back to front. Use even pixel dimensions for MP4. Design for the intended aspect ratio. `--size` fits and centres the existing layout, so a portrait redesign requires moving the layers.
+Read the [layer guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/layers.md) and consult the [schema](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/schema/tideframe.schema.json). Each scene uses `"kind": "layers"`. Draw layers back to front. Use even pixel dimensions for MP4. Design for the intended aspect ratio. `--size` fits and centres the existing layout, so a portrait redesign requires moving the layers.
 
 Key times are seconds from the start of each scene. Missing key properties revert to defaults. Easing belongs to the arriving key. Scene overlaps shorten the total by `transitionFrames` per join. For images, video and fonts use paths relative to the specified asset root. Clip audio is ignored. Use `--audio` for a separate soundtrack. Only audio and software x264 need FFmpeg.
 

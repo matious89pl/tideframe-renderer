@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Test the Terminal installer in fresh home directories, without network access."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import plistlib
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSET = "Tideframe-macos-arm64.dmg"
+VERSION = plistlib.loads((ROOT / "packaging/macos/Info.plist").read_bytes())["CFBundleShortVersionString"]
+LOCAL = ROOT / "build/macos" / f"{VERSION}-local" / "Tideframe-local-test.dmg"
+SIGNED = ROOT / "build/macos" / VERSION / ASSET
+SCRIPT = (ROOT / "install.sh").read_text()
+PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
+
+
+def check(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test(work, release):
+    home = work / "Test Home"
+    home.mkdir()
+    binary = home / ".local/bin/tideframe"
+    # Only replace the network transport. Leave every production security check intact.
+    transport = '''
+curl() {
+    local dest
+    while [[ $1 != -o ]]; do shift; done
+    dest=$2
+    [[ $3 == "$fixture_base/${dest##*/}" ]] || exit 70
+    cp "$fixture/${dest##*/}" "$dest"
+}
+'''
+    env = {"HOME": str(home), "PATH": PATH, "fixture": str(work),
+           "fixture_base": f"https://github.com/matious89pl/tideframe-renderer/releases/download/v{VERSION}"}
+
+    def run(*args, error=None, script=SCRIPT):
+        result = subprocess.run(["/bin/bash", "-c", transport + script, "--", *args], env=env,
+                                cwd=work, capture_output=True, text=True, timeout=60)
+        if error:
+            check(result.returncode and error in result.stderr, f"Expected {error!r}. Got {result.stderr}")
+        else:
+            check(result.returncode == 0, result.stderr)
+        return result
+
+    def use(image, sha=None):
+        (work / ASSET).unlink(missing_ok=True)
+        (work / ASSET).symlink_to(image.resolve(strict=True))
+        (work / "SHA256SUMS").write_text(f"{sha or digest(image)}  {ASSET}\n")
+
+    check("--demo" in run("--help").stdout, "Missing help")
+    run("--unknown", error="Use --help")
+    run("--demo", "one", "two", error="one quoted argument")
+    run(script="uname() { echo Linux; }\n" + SCRIPT, error="Apple Silicon")
+    run(script="sysctl() { echo 0; }\n" + SCRIPT, error="Apple Silicon")
+    run(script="sw_vers() { echo 12.5; }\n" + SCRIPT, error="macOS 13")
+    run(error="Could not download")
+    use(LOCAL, sha="0" * 64)
+    run(error="checksum did not match")
+    use(LOCAL)
+    run(error="signature did not match")
+    check(not binary.exists() and not (home / "Movies").exists(), "An early failure wrote files")
+    print("Passed arguments, platform, failed download, corrupt checksum and untrusted signer checks.")
+    if not release:
+        return
+
+    expected = (SIGNED.parent / "SHA256SUMS").read_text()
+    check(expected == f"{digest(SIGNED)}  {ASSET}\n", "Release checksums are out of date")
+    use(SIGNED)
+    check(not run().stdout and binary.is_file() and not (home / "Movies").exists(), "Install-only failed")
+    installed = digest(binary)
+    title = "-- $(touch BAD) $HOME"
+    result = run("--demo", title)
+    check("already installed" in result.stderr and not (work / "BAD").exists(), "Reinstall failed")
+    sample = json.loads(result.stdout)
+    check(Path(sample["cli"]) == binary and sample["frames"] == 120, "Unexpected demo result")
+    scene = json.loads(Path(sample["scene"]).read_text())
+    check(scene["scenes"][0]["layers"][-1]["text"] == title, "The installer interpreted the title")
+    clip = Path(sample["video"]).parent
+    check(clip.parent == home / "Movies/Tideframe", "Unexpected output directory")
+    for key in ("scene", "preview", "video"):
+        path = Path(sample[key])
+        check(path.parent == clip and path.stat().st_size, f"Missing {key}")
+    check((clip / scene["$schema"]).is_file(), "Missing local schema")
+    check(not any(home.glob(".*profile")) and not (home / ".zshrc").exists(), "Shell files changed")
+    use(SIGNED, sha="0" * 64)
+    run(error="checksum did not match")
+    check(digest(binary) == installed, "Failed update affected the installed CLI")
+    use(SIGNED)
+    binary.unlink()
+    binary.write_text("unrelated file")
+    run(error="Move the existing file")
+    check(binary.read_text() == "unrelated file", "Unrelated file overwritten")
+    binary.unlink()
+    binary.symlink_to(work / "missing")
+    run(error="Move the existing file")
+    check(binary.is_symlink(), "Dangling link overwritten")
+    binary.unlink()
+    binary.parent.chmod(0o777)
+    run(error="Other users can write")
+    binary.parent.rmdir()
+    binary.parent.symlink_to(clip, target_is_directory=True)
+    run(error="symbolic link")
+    check(not (clip / "tideframe").exists(), "Installer followed a directory symlink")
+    print("Passed signed install, reinstall, demo, shell quoting, file preservation and permissions checks.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release", action="store_true", help="also exercise a signed and stapled release")
+    options = parser.parse_args()
+    with tempfile.TemporaryDirectory(dir=ROOT / "build", prefix="test installer ") as directory:
+        test(Path(directory), options.release)

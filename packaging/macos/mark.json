@@ -1,0 +1,14 @@
+{
+  "id": "tideframe-mark", "width": 240, "height": 240, "fps": 30, "theme": "dark", "transitionFrames": 0,
+  "scenes": [{
+    "kind": "layers", "duration": 1,
+    "layers": [
+      {"type": "rect", "x": 120.0, "y": 120.0, "width": 240, "height": 240, "radius": 0, "colour": "#0D172B"},
+      {"type": "rect", "x": 120.0, "y": 116.189, "width": 156.237, "height": 156.237, "radius": 78.118, "colour": "#FC5125", "clip": [0, 0, 240, 116.189]},
+      {"type": "rect", "x": 120.0, "y": 127.621, "width": 161.0, "height": 12.385, "radius": 6.669, "colour": "#B9DCFF"},
+      {"type": "rect", "x": 120.0, "y": 150.485, "width": 147.663, "height": 12.385, "radius": 6.669, "colour": "#B9DCFF"},
+      {"type": "rect", "x": 120.0, "y": 173.349, "width": 134.325, "height": 12.385, "radius": 6.669, "colour": "#B9DCFF"},
+      {"type": "rect", "x": 120.0, "y": 196.213, "width": 120.988, "height": 12.385, "radius": 6.669, "colour": "#B9DCFF"}
+    ]
+  }]
+}

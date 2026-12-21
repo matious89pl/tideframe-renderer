@@ -4,6 +4,13 @@
 
 ## Start here
 
+On an Apple Silicon Mac with macOS 13 or later, the signed installer creates a first clip without a source checkout. Pass a short title as one literal argument. The demo prints paths as JSON.
+
+```sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh)" -- --demo 'Hello Motion'
+```
+
+- [Installer](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh) — verify the Mac release and install to `~/.local/bin/tideframe`
 - [Agent instructions](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/AGENTS.md) — local setup, first clip and checks
 - [Tideframe skill](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/skills/tideframe/SKILL.md) — custom compositions, previews, revisions and batches
 - [README](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/README.md) — prerequisites, copyable prompt and terminal commands

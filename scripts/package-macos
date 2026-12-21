@@ -1,0 +1,123 @@
+#!/bin/bash
+# Build a Mac disk image. Developer ID and local test builds are kept separate.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+src=packaging/macos
+version=$(plutil -extract CFBundleShortVersionString raw "$src/Info.plist")
+team=6W25BKKZA5
+base_id=com.siatrak.tideframe
+name=Tideframe-macos-arm64.dmg
+out="$root/build/macos/$version"
+mode=${1-}
+fail() { printf 'package-macos: %s\n' "$*" >&2; exit 1; }
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'Expected a three-part release version.'
+case "$mode" in
+    test) out="$out-local"; name=Tideframe-local-test.dmg ;;
+    sign|finish)
+        [[ -z $(git status --porcelain) ]] || fail 'Use a clean release checkout.'
+        ;;
+    *) fail 'Usage: ./scripts/package-macos test | sign | finish' ;;
+esac
+image="$out/$name"
+volume="$out/volume"
+app="$volume/Install Tideframe.app"
+contents="$app/Contents"
+cli="$contents/Helpers/tideframe"
+requirement="anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"$team\""
+
+verify_release() {
+    codesign --verify --strict -R="$requirement and identifier \"$base_id$2\"" "$1"
+    codesign -dv --verbose=4 "$1" 2>&1 | grep '^Timestamp=' >/dev/null ||
+        fail "Missing secure timestamp on $1"
+}
+
+if [[ $mode == finish ]]; then
+    [[ $(cat "$out/commit") == "$(git rev-parse HEAD)" ]] || fail 'Release commit changed.'
+    verify_release "$image" .dmg
+    xcrun stapler staple "$image"
+    xcrun stapler validate "$image"
+    verify_release "$image" .dmg
+    spctl --assess --type open --context context:primary-signature -vv "$image"
+    cd "$out"
+    shasum -a 256 "$name" >SHA256SUMS
+    shasum -a 256 -c SHA256SUMS
+    printf 'Release files in %s\n' "$out"
+    exit 0
+fi
+
+if [[ $mode == sign ]]; then
+    [[ ! -e $out ]] || fail "Preserve $out and use a fresh checkout for a new submission."
+    identity=${TIDEFRAME_IDENTITY-}
+    if [[ -z $identity ]]; then
+        identity=$(security find-identity -v -p codesigning |
+            awk -v team="($team)" '/Developer ID Application:/ && index($0, team) {print $2}')
+    fi
+    [[ $identity =~ ^[A-F0-9]{40}$ ]] ||
+        fail 'Select one Developer ID Application certificate with TIDEFRAME_IDENTITY (SHA-1 fingerprint).'
+    sign_args=(--sign "$identity" --timestamp)
+else
+    sign_args=(--sign - --timestamp=none)
+    # Only work in the dedicated local test tree. Never replace signed output.
+    [[ ! -L $out && ! -L $root/build/macos ]] || fail 'Unexpected output link.'
+    rm -rf "$volume" "$out/Tideframe.iconset" "$image"
+fi
+
+mkdir -p "$contents"/{MacOS,Resources,Helpers}
+plutil -lint "$src/Info.plist"
+cp "$src/Info.plist" "$contents/"
+cp "$src/install-cli.sh" "$contents/Resources/"
+cp "$src/README.txt" "$volume/Read Me.txt"
+git rev-parse HEAD >"$out/commit"
+
+export MACOSX_DEPLOYMENT_TARGET=13.0
+export RUSTFLAGS="--remap-path-prefix=$HOME=~"
+./scripts/cargo build --release --locked --target aarch64-apple-darwin --target-dir "$root/build/macos/target"
+cp "$root/build/macos/target/aarch64-apple-darwin/release/tideframe" "$cli"
+python3 "$src/notices.py" "$volume/Licenses"
+[[ $("$cli" --version) == "tideframe $version" ]] || fail 'Renderer and installer versions differ.'
+gui="$contents/MacOS/InstallTideframe"
+xcrun swiftc -O -target arm64-apple-macos13.0 -warnings-as-errors \
+    -file-prefix-map "$root"=. "$src/Installer.swift" -o "$gui"
+for exe in "$cli" "$gui"; do
+    [[ $(lipo -archs "$exe") == arm64 ]] || fail "Unexpected architecture in $exe"
+    xcrun vtool -show-build "$exe" | grep -E 'minos 13\.0$' >/dev/null || fail 'Deployment target changed.'
+    if otool -L "$exe" | tail -n +2 | grep -Ev '^[[:space:]]+(/usr/lib/|/System/Library/|@rpath/libswift)' ; then
+        fail 'Unexpected dynamic library.'
+    fi
+done
+
+# Render the installer icon with the renderer that will ship.
+icons="$out/Tideframe.iconset"
+mkdir -p "$icons"
+for points in 16 32 128 256 512; do
+    for scale in 1 2; do
+        pixels=$((points * scale))
+        suffix=
+        if [[ $scale == 2 ]]; then suffix=@2x; fi
+        "$cli" still "$src/mark.json" 0 "$icons/icon_${points}x${points}$suffix.png" \
+            --size "${pixels}x${pixels}" >/dev/null
+    done
+done
+iconutil -c icns "$icons" -o "$contents/Resources/Tideframe.icns"
+
+codesign --force "${sign_args[@]}" --options runtime --identifier "$base_id" "$cli"
+codesign --force "${sign_args[@]}" --options runtime "$app"
+codesign --verify --strict --deep "$app"
+if [[ $mode == sign ]]; then
+    verify_release "$cli" ""
+    verify_release "$app" .installer
+fi
+if [[ $(sw_vers -productVersion | cut -d. -f1) -ge 27 ]]; then
+    diskutil image create from --format UDZO --volumeName Tideframe "$volume" "$image"
+else
+    hdiutil create -format UDZO -volname Tideframe -srcfolder "$volume" "$image"
+fi
+codesign --force "${sign_args[@]}" --identifier "$base_id.dmg" "$image"
+codesign --verify --strict "$image"
+if [[ $mode == sign ]]; then
+    verify_release "$image" .dmg
+    printf 'Submit to Apple for notarization, then run ./scripts/package-macos finish\n%s\n' "$image"
+else
+    printf 'Local test image only. Never distribute this file.\n%s\n' "$image"
+fi

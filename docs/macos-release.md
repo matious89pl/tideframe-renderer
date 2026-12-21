@@ -1,0 +1,50 @@
+# Releasing the Apple Silicon installer
+
+The Finder window and [Terminal installer](../install.sh) use the same signed disk image. Both call the [bundled installation script](../packaging/macos/install-cli.sh) and place a single executable in the user's home directory. The renderer embeds the starter and JSON Schema. Nothing in the app needs a checkout at runtime.
+
+## Build a local test image
+
+Use an Apple Silicon Mac, Xcode with command line tools, stable Rust with its documentation component, Python 3.9+ and FFmpeg with ffprobe. Use a clean checkout of the exact commit you will tag. For a new version, update the Cargo package and lockfile, installer plist, installer version check and release URL in `install.sh`. Increment the app's build number. Keep the team and three signing identifiers consistent.
+
+```sh
+./scripts/check
+./scripts/cargo build --locked --release
+./scripts/cargo test --locked -- --ignored
+./scripts/smoke
+./scripts/package-macos test
+./scripts/test-installer
+```
+
+The local image is ad hoc signed for development. Keep it local. The production installer must reject it. The test serves files from a temporary folder with the normal checksum and signature checks intact. It covers unsupported systems, failures and a bad signature.
+
+## Sign and notarize
+
+Use a **Developer ID Application** signing identity with a private key in the login keychain. The script selects the matching team. If several certificates match, set `TIDEFRAME_IDENTITY` to the intended certificate's SHA-1 fingerprint. Configure a local notary credential profile or use the Apple Notary API through an authenticated App Store Connect client. Keep credentials out of this checkout.
+
+```sh
+version=$(plutil -extract CFBundleShortVersionString raw packaging/macos/Info.plist)
+out="build/macos/$version"
+image="$out/Tideframe-macos-arm64.dmg"
+./scripts/package-macos sign
+xcrun notarytool submit "$image" --keychain-profile "$NOTARY_PROFILE" --wait
+```
+
+The script signs the nested renderer first, then the installer app with the hardened runtime, then the compressed disk image. Each receives a secure timestamp. Submit only the outer image. Record the submission ID. If a wait times out, check that submission before trying another upload. Read Apple's log for any rejected submission.
+
+After Apple reports **Accepted**, attach the ticket to the same disk image, validate the staple and Gatekeeper assessment, and produce checksums.
+
+```sh
+./scripts/package-macos finish
+./scripts/test-installer --release
+./scripts/smoke --binary "$out/volume/Install Tideframe.app/Contents/Helpers/tideframe"
+```
+
+The release test exercises the real disk image in temporary home directories. It verifies reinstallation, rendering, literal titles, preservation of existing files and rejection of writable or redirected directories. Also test both buttons on the Finder installer on a separate test account. Test an actual quarantined download before advertising compatibility with a new OS. Building for version 13 alone does not test every supported system.
+
+## Publish
+
+Tag the verified commit with `v` followed by its version. Attach only `Tideframe-macos-arm64.dmg` and `SHA256SUMS` from the versioned release folder to that GitHub release. Do not modify a published image. Give replacements a new version. Check the public download, checksum and installer from a fresh user directory. Update the default branch only when its referenced release exists.
+
+The download is versioned. The checksum detects corruption. Apple code-signing requirements separately pin the team, certificate type and identifier for each executable and disk image. The downloaded installer itself is executable code. Review it before running it. To pin the script too, use its release tag in place of `main` in the raw GitHub URL.
+
+[Apple distribution guide](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution) · [Notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow) · [Developer ID certificates](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)

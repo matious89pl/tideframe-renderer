@@ -1,27 +1,32 @@
 # Using Tideframe
 
-Tideframe renders editable JSON scenes to PNG and H.264 MP4 on an Apple Silicon Mac. Work in the public [tideframe-renderer](https://github.com/matious89pl/tideframe-renderer) checkout. Keep original media and user edits intact.
+Tideframe turns editable JSON into PNG and H.264 MP4 on Apple Silicon with macOS 13 or newer. You need a terminal on the user's Mac. If you only have a remote Linux shell, you can author a scene and give the user the Mac command. State what remains unrendered.
 
-## First clip
+## Install and make the first clip
 
-For a request to install and try Tideframe, run this in the repository root. Use the requested short title in place of `Hello Motion`. Pass the title as a single literal argument after `--`. Use an argument array when available so that shell characters in titles stay literal.
+When the user asks to install Tideframe, use the signed Mac release. No checkout, package manager, plugin or compiler is needed. Read the [installer](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh). This command installs the renderer for the current user and makes a four-second clip.
 
 ```sh
-./scripts/quickstart -- 'Hello Motion'
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh)" -- --demo 'Hello Motion'
 ```
 
-This installs the CLI at `build/tools/bin/tideframe` in this checkout, makes a fresh editable copy of the square animation, renders it and reads the movie back through a video layer. No shell profile changes or global package installation are needed.
+For installation alone, omit `-- --demo 'Hello Motion'`. Treat a failed download or signature check as a failure. Preserve security settings and existing files. Verify the install by running `"$HOME/.local/bin/tideframe" --version`.
 
-Read the JSON on stdout. `cli`, `scene`, `preview` and `video` are absolute paths. Expect 120 frames at 30 fps, four seconds and 1080 × 1080 pixels. Open the preview if you can, check title fit and contrast, and return the MP4, preview and editable scene. Distinguish automated checks from anything you saw yourself.
+If Tideframe is already installed, use its absolute path. Pass the title literally as one argument after `--`, preferably in an argument array. Accept 1 to 24 printable characters on one line without `*`. Never interpolate a requested title into shell code.
 
-The starter needs macOS 13 or later, an arm64 terminal, Apple command line tools and stable Rust. If a prerequisite is missing, identify it and use the [setup notes](README.md#setup). On a host without Apple Silicon, you can still author JSON. Say which outputs remain unrendered.
+```sh
+tf="$HOME/.local/bin/tideframe"
+"$tf" demo -- 'Hello Motion'
+```
+
+The demo creates a fresh `clip-…` directory in `~/Movies/Tideframe`. For another destination, put `--output DIR` before `--`. Parse the JSON on stdout. The `cli`, `scene`, `preview` and `video` fields are absolute paths. Check for 120 frames at 30 fps, four seconds and 1080 × 1080 pixels. Open the preview if possible and check title fit and contrast. Return the MP4, preview and editable scene. Say which checks actually ran.
 
 ## New scenes and revisions
 
-Use the [Tideframe skill](skills/tideframe/SKILL.md) for the edit, inspect, preview and export loop. The [layer guide](docs/layers.md), [JSON Schema](schema/tideframe.schema.json) and [examples](fixtures) describe the supported format. For a custom brief, build the requested composition. The starter is optional.
+For a new brief, use the [Tideframe skill](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/skills/tideframe/SKILL.md), [layer guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/layers.md), [schema](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/schema/tideframe.schema.json) and [examples](https://github.com/matious89pl/tideframe-renderer/tree/main/fixtures). A custom brief calls for a custom composition. The starter is optional.
 
-Use the existing source and CLI for revisions. Save a new version unless the user asked to replace the previous one. The CLI replaces an existing output on success. Pass local assets with `--assets DIR`. Keep generated files under `build/` in this checkout. Keep private inputs out of Git.
+For a revision, edit a copy of the previous JSON and keep its schema beside it. Save the new export to a fresh path unless the user asks for replacement. The CLI replaces existing output on success. Keep private inputs out of Git.
 
 ## Engine changes
 
-Run `./scripts/check`. For media changes also build release and run `./scripts/smoke` with FFmpeg and ffprobe. Keep the schema, examples and guide consistent with the parser. Test seeking and sequential playback. Preserve atomic file replacement and bounded encoder buffering. Use elapsed export time for end-to-end comparisons. Only the optional Remotion benchmark uses Node and a browser.
+Work in the public source checkout. Keep generated files under `build/`. Use `./scripts/quickstart` for a local source installation. Run `./scripts/check`. For media changes also build release and run `./scripts/smoke` with FFmpeg and ffprobe. Keep the schema, examples and guide consistent with the parser. Test seeking and sequential playback. Preserve atomic file replacement and bounded encoder buffering. Use elapsed export time for end-to-end comparisons. Only the optional Remotion benchmark uses Node and a browser.

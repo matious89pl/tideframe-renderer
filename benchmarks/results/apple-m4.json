@@ -1,0 +1,1281 @@
+{
+  "commit": "60a8b78d012163e9aae756dc56a261d0254fdd22",
+  "dirty": false,
+  "macos": "27.3",
+  "arch": "arm64",
+  "cpu": "Apple M4",
+  "physical_cpus": 10,
+  "logical_cpus": 10,
+  "memory_bytes": 34359738368,
+  "versions": {
+    "python": "3.15.2",
+    "tideframe": "0.1.0",
+    "ffprobe": "8.1.1",
+    "ffmpeg": "8.1.1",
+    "node": "v22.23.4",
+    "browser": "158.0.8127.2",
+    "@remotion/cli": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "sizes": {
+    "binary_bytes": 790848,
+    "binary_disk_bytes": 794624,
+    "node_modules_disk_bytes": 730599424,
+    "browser_subtree_disk_bytes": 481468416,
+    "node_disk_bytes": 69632
+  },
+  "video_settings": {
+    "tideframe-video": {
+      "encoder": "videotoolbox",
+      "bitrate": 8000000
+    },
+    "tideframe-compact-video": {
+      "encoder": "videotoolbox",
+      "bitrate": 600000
+    },
+    "tideframe-x264-video": {
+      "encoder": "libx264",
+      "preset": "medium",
+      "crf": 16
+    },
+    "remotion-video": {
+      "encoder": "libx264",
+      "preset": "medium",
+      "crf": 16,
+      "concurrency": 4
+    }
+  },
+  "sha256": {
+    "fixture": "11295ec8a869368cfef2757709ee3394a830132ed9dd02c8a95cd31b69709f23",
+    "binary": "26b463ed1c04e6361770c9da51f85a2cf9fd5507ef2c052855642c5d4c0359bd",
+    "harness": "f547213f4db9ef93a194faacdae615b879b66abfa0fb87b1a6b88b6138827cb3",
+    "remotion_source": "ac47694a4c716a235a729ff27d1771d1b954880d3cc3e43096f1def0ee388a66",
+    "lock": "bb3140a477881cbb38eb5b830b75df37e350c1ed8ef841a8c8dd83cf394eb858"
+  },
+  "warm_rounds": 5,
+  "still_frame": 45,
+  "video_size": "1280x720",
+  "fps": 30,
+  "scene_frames": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+  ],
+  "frames": 540,
+  "codec": "h264",
+  "pixel_format": "yuv420p",
+  "runs": [
+    {
+      "workflow": "tideframe-still-1280x720",
+      "round": 0,
+      "load_before": [
+        7.078125,
+        9.37548828125,
+        23.3955078125
+      ],
+      "wall_ms": 24.883875,
+      "max_rss_bytes": 24182784,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "remotion-still-1280x720",
+      "round": 0,
+      "load_before": [
+        7.078125,
+        9.37548828125,
+        23.3955078125
+      ],
+      "wall_ms": 7117.162792,
+      "max_rss_bytes": 1359839232,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 0,
+      "load_before": [
+        9.15380859375,
+        9.767578125,
+        23.45166015625
+      ],
+      "wall_ms": 27.168416,
+      "max_rss_bytes": 33767424,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 0,
+      "load_before": [
+        9.15380859375,
+        9.767578125,
+        23.45166015625
+      ],
+      "wall_ms": 1966.41825,
+      "max_rss_bytes": 659046400,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-still-3840x2160",
+      "round": 0,
+      "load_before": [
+        9.06103515625,
+        9.73779296875,
+        23.36083984375
+      ],
+      "wall_ms": 62.632,
+      "max_rss_bytes": 84393984,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 0,
+      "load_before": [
+        9.06103515625,
+        9.73779296875,
+        23.36083984375
+      ],
+      "wall_ms": 1895.819708,
+      "max_rss_bytes": 660733952,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 0,
+      "load_before": [
+        9.06103515625,
+        9.73779296875,
+        23.36083984375
+      ],
+      "wall_ms": 322.071,
+      "max_rss_bytes": 39600128,
+      "metrics": {
+        "draw_ms": 311.686083,
+        "draw_fps": 1732.5123881132672,
+        "scene_draw_ms": [
+          43.450244999999995,
+          101.299297,
+          26.732457,
+          42.340167,
+          67.215748,
+          30.648169
+        ]
+      }
+    },
+    {
+      "workflow": "tideframe-video",
+      "round": 0,
+      "load_before": [
+        9.06103515625,
+        9.73779296875,
+        23.36083984375
+      ],
+      "wall_ms": 1407.825167,
+      "max_rss_bytes": 74596352,
+      "metrics": {
+        "draw_ms": 369.85041,
+        "submit_ms": 935.554037,
+        "encode_ms": 1011.6066102981567,
+        "mux_ms": 10.339505076408386,
+        "copy_ms": 67.16950047016144,
+        "drain_ms": 790.3022832870483,
+        "setup_ms": 2.521167,
+        "wall_ms": 1396.817709
+      },
+      "output_bytes": 7192189,
+      "sha256": "f91e0ae5a26cd775a2153820f3ce39f77c1d319004576a9c44c806fcdcc1b4c9"
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 0,
+      "load_before": [
+        8.8955078125,
+        9.69189453125,
+        23.2646484375
+      ],
+      "wall_ms": 1393.013917,
+      "max_rss_bytes": 70860800,
+      "metrics": {
+        "draw_ms": 332.55663000000004,
+        "submit_ms": 966.363961,
+        "encode_ms": 1037.8068326711655,
+        "mux_ms": 6.842158675193787,
+        "copy_ms": 65.17108583450317,
+        "drain_ms": 828.9352880716324,
+        "setup_ms": 3.006833,
+        "wall_ms": 1382.388792
+      },
+      "output_bytes": 1345771,
+      "sha256": "7fd044b3b1f176663341654bbf35a0ca7ae19404edadbf5cc09af781fe6c5e6b"
+    },
+    {
+      "workflow": "tideframe-x264-video",
+      "round": 0,
+      "load_before": [
+        8.8955078125,
+        9.69189453125,
+        23.2646484375
+      ],
+      "wall_ms": 1351.076667,
+      "max_rss_bytes": 428228608,
+      "metrics": {
+        "draw_ms": 549.036699,
+        "submit_ms": 746.7091340000001,
+        "encode_ms": 790.2353840000001,
+        "setup_ms": 2.752416,
+        "wall_ms": 1342.5562499999999
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "remotion-video",
+      "round": 0,
+      "load_before": [
+        8.8955078125,
+        9.69189453125,
+        23.2646484375
+      ],
+      "wall_ms": 8302.0295,
+      "max_rss_bytes": 665501696,
+      "metrics": {},
+      "output_bytes": 1359970,
+      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 1,
+      "load_before": [
+        9.08447265625,
+        9.70263671875,
+        23.10888671875
+      ],
+      "wall_ms": 1895.835291,
+      "max_rss_bytes": 657227776,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 1,
+      "load_before": [
+        9.08447265625,
+        9.70263671875,
+        23.10888671875
+      ],
+      "wall_ms": 29.912959,
+      "max_rss_bytes": 33685504,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 1,
+      "load_before": [
+        9.08447265625,
+        9.70263671875,
+        23.10888671875
+      ],
+      "wall_ms": 2014.028792,
+      "max_rss_bytes": 657063936,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-still-3840x2160",
+      "round": 1,
+      "load_before": [
+        8.99755859375,
+        9.67431640625,
+        23.02001953125
+      ],
+      "wall_ms": 60.599625,
+      "max_rss_bytes": 84410368,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 1,
+      "load_before": [
+        8.99755859375,
+        9.67431640625,
+        23.02001953125
+      ],
+      "wall_ms": 329.893417,
+      "max_rss_bytes": 39698432,
+      "metrics": {
+        "draw_ms": 318.99773999999996,
+        "draw_fps": 1692.8019615436776,
+        "scene_draw_ms": [
+          43.411999,
+          104.540622,
+          28.319326,
+          43.431205,
+          67.83921,
+          31.455378
+        ]
+      }
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 1,
+      "load_before": [
+        8.99755859375,
+        9.67431640625,
+        23.02001953125
+      ],
+      "wall_ms": 1419.837417,
+      "max_rss_bytes": 70860800,
+      "metrics": {
+        "draw_ms": 356.152909,
+        "submit_ms": 957.745621,
+        "encode_ms": 1040.5049103498459,
+        "mux_ms": 7.060548305511475,
+        "copy_ms": 74.16144692897797,
+        "drain_ms": 805.8336666822433,
+        "setup_ms": 3.018709,
+        "wall_ms": 1408.9804589999999
+      },
+      "output_bytes": 1345771,
+      "sha256": "284fb567bb5a7f853a52cd7d2d43b931409362117b1f3356aae05e8394dece9c"
+    },
+    {
+      "workflow": "tideframe-x264-video",
+      "round": 1,
+      "load_before": [
+        8.99755859375,
+        9.67431640625,
+        23.02001953125
+      ],
+      "wall_ms": 1471.874333,
+      "max_rss_bytes": 436502528,
+      "metrics": {
+        "draw_ms": 515.680131,
+        "submit_ms": 887.116223,
+        "encode_ms": 944.32739,
+        "setup_ms": 2.746625,
+        "wall_ms": 1463.3295
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "remotion-video",
+      "round": 1,
+      "load_before": [
+        9.39794921875,
+        9.74609375,
+        22.966796875
+      ],
+      "wall_ms": 8104.034333,
+      "max_rss_bytes": 671268864,
+      "metrics": {},
+      "output_bytes": 1359970,
+      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
+    },
+    {
+      "workflow": "tideframe-video",
+      "round": 1,
+      "load_before": [
+        9.44580078125,
+        9.75,
+        22.890625
+      ],
+      "wall_ms": 1439.043917,
+      "max_rss_bytes": 74874880,
+      "metrics": {
+        "draw_ms": 386.535934,
+        "submit_ms": 930.207956,
+        "encode_ms": 1002.5003697872162,
+        "mux_ms": 33.469407081604004,
+        "copy_ms": 80.63425171375275,
+        "drain_ms": 758.1749925613403,
+        "setup_ms": 2.744041,
+        "wall_ms": 1427.804875
+      },
+      "output_bytes": 7192189,
+      "sha256": "60e16defdb7f75a737ee718970e3ca838ce2c08cf252ab4a4bae6cd2047765e6"
+    },
+    {
+      "workflow": "remotion-still-1280x720",
+      "round": 1,
+      "load_before": [
+        8.92919921875,
+        9.6376953125,
+        22.77392578125
+      ],
+      "wall_ms": 1932.998209,
+      "max_rss_bytes": 657096704,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
+    },
+    {
+      "workflow": "tideframe-still-1280x720",
+      "round": 1,
+      "load_before": [
+        8.92919921875,
+        9.6376953125,
+        22.77392578125
+      ],
+      "wall_ms": 20.984333,
+      "max_rss_bytes": 24215552,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "tideframe-still-3840x2160",
+      "round": 2,
+      "load_before": [
+        8.92919921875,
+        9.6376953125,
+        22.77392578125
+      ],
+      "wall_ms": 60.265875,
+      "max_rss_bytes": 84295680,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 2,
+      "load_before": [
+        8.92919921875,
+        9.6376953125,
+        22.77392578125
+      ],
+      "wall_ms": 2010.723583,
+      "max_rss_bytes": 656424960,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 2,
+      "load_before": [
+        8.8544921875,
+        9.6103515625,
+        22.68701171875
+      ],
+      "wall_ms": 427.816416,
+      "max_rss_bytes": 40026112,
+      "metrics": {
+        "draw_ms": 413.463871,
+        "draw_fps": 1306.0391436232649,
+        "scene_draw_ms": [
+          64.66228699999999,
+          138.382668,
+          30.854296,
+          51.890585,
+          87.664457,
+          40.009578
+        ]
+      }
+    },
+    {
+      "workflow": "tideframe-x264-video",
+      "round": 2,
+      "load_before": [
+        8.8544921875,
+        9.6103515625,
+        22.68701171875
+      ],
+      "wall_ms": 1955.724,
+      "max_rss_bytes": 435634176,
+      "metrics": {
+        "draw_ms": 738.861379,
+        "submit_ms": 1133.670317,
+        "encode_ms": 1201.610984,
+        "setup_ms": 3.106792,
+        "wall_ms": 1944.7083329999998
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "remotion-video",
+      "round": 2,
+      "load_before": [
+        8.8544921875,
+        9.6103515625,
+        22.68701171875
+      ],
+      "wall_ms": 8399.548542,
+      "max_rss_bytes": 670498816,
+      "metrics": {},
+      "output_bytes": 1359970,
+      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
+    },
+    {
+      "workflow": "tideframe-video",
+      "round": 2,
+      "load_before": [
+        9.30224609375,
+        9.673828125,
+        22.55615234375
+      ],
+      "wall_ms": 1450.41475,
+      "max_rss_bytes": 74792960,
+      "metrics": {
+        "draw_ms": 379.150106,
+        "submit_ms": 939.364247,
+        "encode_ms": 1041.6422853469849,
+        "mux_ms": 10.54675042629242,
+        "copy_ms": 84.10824513435364,
+        "drain_ms": 775.0211751461029,
+        "setup_ms": 3.431833,
+        "wall_ms": 1437.3266250000001
+      },
+      "output_bytes": 7192189,
+      "sha256": "5111df5fcee36d8adc2f30dbb9b6a8e99c1c726c497300d6836ba288012a3ec4"
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 2,
+      "load_before": [
+        9.30224609375,
+        9.673828125,
+        22.55615234375
+      ],
+      "wall_ms": 1410.007875,
+      "max_rss_bytes": 71090176,
+      "metrics": {
+        "draw_ms": 372.260694,
+        "submit_ms": 948.991971,
+        "encode_ms": 1016.2078001499176,
+        "mux_ms": 7.025138258934021,
+        "copy_ms": 78.99412751197815,
+        "drain_ms": 794.0207167863846,
+        "setup_ms": 2.5165830000000002,
+        "wall_ms": 1399.996667
+      },
+      "output_bytes": 1345771,
+      "sha256": "b7cf4f4ea908ab2c0f3c1a670be5c805a5ca9800d815b28baf050e3ccead738a"
+    },
+    {
+      "workflow": "tideframe-still-1280x720",
+      "round": 2,
+      "load_before": [
+        9.43798828125,
+        9.69580078125,
+        22.48828125
+      ],
+      "wall_ms": 22.613083,
+      "max_rss_bytes": 24150016,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "remotion-still-1280x720",
+      "round": 2,
+      "load_before": [
+        9.43798828125,
+        9.69580078125,
+        22.48828125
+      ],
+      "wall_ms": 1951.614542,
+      "max_rss_bytes": 655949824,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 2,
+      "load_before": [
+        9.43798828125,
+        9.69580078125,
+        22.48828125
+      ],
+      "wall_ms": 29.522083,
+      "max_rss_bytes": 33587200,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 2,
+      "load_before": [
+        9.43798828125,
+        9.69580078125,
+        22.48828125
+      ],
+      "wall_ms": 2235.088334,
+      "max_rss_bytes": 656752640,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 3,
+      "load_before": [
+        9.00244140625,
+        9.60107421875,
+        22.3798828125
+      ],
+      "wall_ms": 543.062042,
+      "max_rss_bytes": 40288256,
+      "metrics": {
+        "draw_ms": 527.21815,
+        "draw_fps": 1024.243949112905,
+        "scene_draw_ms": [
+          67.355625,
+          161.953664,
+          39.698328,
+          67.390325,
+          127.553792,
+          63.26641600000001
+        ]
+      }
+    },
+    {
+      "workflow": "remotion-video",
+      "round": 3,
+      "load_before": [
+        9.00244140625,
+        9.60107421875,
+        22.3798828125
+      ],
+      "wall_ms": 9179.418083,
+      "max_rss_bytes": 670531584,
+      "metrics": {},
+      "output_bytes": 1359970,
+      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
+    },
+    {
+      "workflow": "tideframe-video",
+      "round": 3,
+      "load_before": [
+        8.9697265625,
+        9.57958984375,
+        22.22314453125
+      ],
+      "wall_ms": 1463.546167,
+      "max_rss_bytes": 75235328,
+      "metrics": {
+        "draw_ms": 444.688032,
+        "submit_ms": 881.99326,
+        "encode_ms": 985.2921316623688,
+        "mux_ms": 11.85045063495636,
+        "copy_ms": 84.67100167274475,
+        "drain_ms": 709.0074700117111,
+        "setup_ms": 4.144042,
+        "wall_ms": 1448.6997079999999
+      },
+      "output_bytes": 7192189,
+      "sha256": "3914a2e4ce46cd9e6b1d262172a1891bab4f913252ab33345127f9643648dd46"
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 3,
+      "load_before": [
+        8.9697265625,
+        9.57958984375,
+        22.22314453125
+      ],
+      "wall_ms": 1396.268041,
+      "max_rss_bytes": 71630848,
+      "metrics": {
+        "draw_ms": 362.710086,
+        "submit_ms": 940.466744,
+        "encode_ms": 1010.7801166772842,
+        "mux_ms": 7.2604581117630005,
+        "copy_ms": 73.65796446800232,
+        "drain_ms": 795.5299085378647,
+        "setup_ms": 2.919708,
+        "wall_ms": 1385.898708
+      },
+      "output_bytes": 1345771,
+      "sha256": "a4bf81b410dbebc1f1b4b3c6882f7da32661461608076d848b3702afafbaa0fd"
+    },
+    {
+      "workflow": "tideframe-x264-video",
+      "round": 3,
+      "load_before": [
+        8.9697265625,
+        9.57958984375,
+        22.22314453125
+      ],
+      "wall_ms": 1710.600834,
+      "max_rss_bytes": 435404800,
+      "metrics": {
+        "draw_ms": 618.705258,
+        "submit_ms": 990.035213,
+        "encode_ms": 1078.148463,
+        "setup_ms": 2.635459,
+        "wall_ms": 1700.2134170000002
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "remotion-still-1280x720",
+      "round": 3,
+      "load_before": [
+        8.8115234375,
+        9.53662109375,
+        22.1337890625
+      ],
+      "wall_ms": 2672.031041,
+      "max_rss_bytes": 658161664,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
+    },
+    {
+      "workflow": "tideframe-still-1280x720",
+      "round": 3,
+      "load_before": [
+        8.505859375,
+        9.4609375,
+        22.033203125
+      ],
+      "wall_ms": 28.547666,
+      "max_rss_bytes": 24264704,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 3,
+      "load_before": [
+        8.505859375,
+        9.4609375,
+        22.033203125
+      ],
+      "wall_ms": 2769.732458,
+      "max_rss_bytes": 657440768,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 3,
+      "load_before": [
+        8.505859375,
+        9.4609375,
+        22.033203125
+      ],
+      "wall_ms": 40.16225,
+      "max_rss_bytes": 33701888,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 3,
+      "load_before": [
+        8.505859375,
+        9.4609375,
+        22.033203125
+      ],
+      "wall_ms": 2794.345292,
+      "max_rss_bytes": 658128896,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-still-3840x2160",
+      "round": 3,
+      "load_before": [
+        8.14501953125,
+        9.3701171875,
+        21.92724609375
+      ],
+      "wall_ms": 102.349334,
+      "max_rss_bytes": 84344832,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "tideframe-video",
+      "round": 4,
+      "load_before": [
+        8.14501953125,
+        9.3701171875,
+        21.92724609375
+      ],
+      "wall_ms": 1477.971583,
+      "max_rss_bytes": 74907648,
+      "metrics": {
+        "draw_ms": 430.558322,
+        "submit_ms": 895.6628420000001,
+        "encode_ms": 1000.7279564142227,
+        "mux_ms": 26.620420813560486,
+        "copy_ms": 94.15329253673553,
+        "drain_ms": 713.9943369626999,
+        "setup_ms": 4.02525,
+        "wall_ms": 1464.595583
+      },
+      "output_bytes": 7192189,
+      "sha256": "4c840aaf0bf1a2014b9fb4fd70b044acec9b64839849385452f3a876c6d39434"
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 4,
+      "load_before": [
+        8.14501953125,
+        9.3701171875,
+        21.92724609375
+      ],
+      "wall_ms": 1464.434958,
+      "max_rss_bytes": 70877184,
+      "metrics": {
+        "draw_ms": 411.771514,
+        "submit_ms": 925.146433,
+        "encode_ms": 1025.3051257133484,
+        "mux_ms": 8.380120396614075,
+        "copy_ms": 77.58287954330444,
+        "drain_ms": 743.5730859041214,
+        "setup_ms": 3.341166,
+        "wall_ms": 1451.2349159999999
+      },
+      "output_bytes": 1345771,
+      "sha256": "17ff99e79c3a024622c94780e564f95bafba6b24772a2c29d98ba41d1243766f"
+    },
+    {
+      "workflow": "tideframe-x264-video",
+      "round": 4,
+      "load_before": [
+        8.45361328125,
+        9.41357421875,
+        21.86865234375
+      ],
+      "wall_ms": 2317.608083,
+      "max_rss_bytes": 416907264,
+      "metrics": {
+        "draw_ms": 836.57863,
+        "submit_ms": 1377.280957,
+        "encode_ms": 1466.799998,
+        "setup_ms": 2.878875,
+        "wall_ms": 2307.076292
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "remotion-video",
+      "round": 4,
+      "load_before": [
+        8.45361328125,
+        9.41357421875,
+        21.86865234375
+      ],
+      "wall_ms": 9401.379875,
+      "max_rss_bytes": 666009600,
+      "metrics": {},
+      "output_bytes": 1359970,
+      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
+    },
+    {
+      "workflow": "tideframe-still-1280x720",
+      "round": 4,
+      "load_before": [
+        9.3701171875,
+        9.56689453125,
+        21.7763671875
+      ],
+      "wall_ms": 37.846458,
+      "max_rss_bytes": 24248320,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "remotion-still-1280x720",
+      "round": 4,
+      "load_before": [
+        9.3701171875,
+        9.56689453125,
+        21.7763671875
+      ],
+      "wall_ms": 2830.781459,
+      "max_rss_bytes": 657014784,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 4,
+      "load_before": [
+        9.02001953125,
+        9.49072265625,
+        21.677734375
+      ],
+      "wall_ms": 38.494625,
+      "max_rss_bytes": 33636352,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 4,
+      "load_before": [
+        9.02001953125,
+        9.49072265625,
+        21.677734375
+      ],
+      "wall_ms": 2847.663083,
+      "max_rss_bytes": 658735104,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-still-3840x2160",
+      "round": 4,
+      "load_before": [
+        9.02001953125,
+        9.49072265625,
+        21.677734375
+      ],
+      "wall_ms": 103.210167,
+      "max_rss_bytes": 84443136,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 4,
+      "load_before": [
+        9.02001953125,
+        9.49072265625,
+        21.677734375
+      ],
+      "wall_ms": 2839.294667,
+      "max_rss_bytes": 657555456,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 4,
+      "load_before": [
+        9.25830078125,
+        9.5322265625,
+        21.62060546875
+      ],
+      "wall_ms": 516.282458,
+      "max_rss_bytes": 40140800,
+      "metrics": {
+        "draw_ms": 500.591499,
+        "draw_fps": 1078.7238718170881,
+        "scene_draw_ms": [
+          67.673996,
+          161.28691,
+          39.518752,
+          64.23296400000001,
+          113.479665,
+          54.399212000000006
+        ]
+      }
+    },
+    {
+      "workflow": "remotion-still-1280x720",
+      "round": 5,
+      "load_before": [
+        9.25830078125,
+        9.5322265625,
+        21.62060546875
+      ],
+      "wall_ms": 2896.527625,
+      "max_rss_bytes": 656424960,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
+    },
+    {
+      "workflow": "tideframe-still-1280x720",
+      "round": 5,
+      "load_before": [
+        8.8369140625,
+        9.43994140625,
+        21.51708984375
+      ],
+      "wall_ms": 27.407375,
+      "max_rss_bytes": 24231936,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 5,
+      "load_before": [
+        8.8369140625,
+        9.43994140625,
+        21.51708984375
+      ],
+      "wall_ms": 2557.364917,
+      "max_rss_bytes": 656523264,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 5,
+      "load_before": [
+        8.8369140625,
+        9.43994140625,
+        21.51708984375
+      ],
+      "wall_ms": 52.005583,
+      "max_rss_bytes": 33685504,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 5,
+      "load_before": [
+        8.8369140625,
+        9.43994140625,
+        21.51708984375
+      ],
+      "wall_ms": 2984.137583,
+      "max_rss_bytes": 658522112,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-still-3840x2160",
+      "round": 5,
+      "load_before": [
+        8.9296875,
+        9.44921875,
+        21.44921875
+      ],
+      "wall_ms": 83.916875,
+      "max_rss_bytes": 84377600,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 5,
+      "load_before": [
+        8.9296875,
+        9.44921875,
+        21.44921875
+      ],
+      "wall_ms": 414.825958,
+      "max_rss_bytes": 39763968,
+      "metrics": {
+        "draw_ms": 401.41341800000004,
+        "draw_fps": 1345.2465109175796,
+        "scene_draw_ms": [
+          53.271412999999995,
+          131.214044,
+          29.952376,
+          51.471463,
+          91.489293,
+          44.014829
+        ]
+      }
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 5,
+      "load_before": [
+        8.9296875,
+        9.44921875,
+        21.44921875
+      ],
+      "wall_ms": 1443.015542,
+      "max_rss_bytes": 71630848,
+      "metrics": {
+        "draw_ms": 444.634708,
+        "submit_ms": 878.7632189999999,
+        "encode_ms": 970.5583378076553,
+        "mux_ms": 8.628496527671814,
+        "copy_ms": 70.85140204429626,
+        "drain_ms": 736.4114640951157,
+        "setup_ms": 3.9636669999999996,
+        "wall_ms": 1430.142375
+      },
+      "output_bytes": 1345771,
+      "sha256": "c5dc8e738f46fb40c48629a82f0e28d6c3a49e160ac562b1d9bbd1f6fde5b120"
+    },
+    {
+      "workflow": "tideframe-x264-video",
+      "round": 5,
+      "load_before": [
+        8.9296875,
+        9.44921875,
+        21.44921875
+      ],
+      "wall_ms": 2273.811792,
+      "max_rss_bytes": 431489024,
+      "metrics": {
+        "draw_ms": 885.156687,
+        "submit_ms": 1284.896871,
+        "encode_ms": 1372.032454,
+        "setup_ms": 3.3249999999999997,
+        "wall_ms": 2261.623
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "remotion-video",
+      "round": 5,
+      "load_before": [
+        9.17529296875,
+        9.4912109375,
+        21.3935546875
+      ],
+      "wall_ms": 9370.894167,
+      "max_rss_bytes": 671285248,
+      "metrics": {},
+      "output_bytes": 1359970,
+      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
+    },
+    {
+      "workflow": "tideframe-video",
+      "round": 5,
+      "load_before": [
+        11.39306640625,
+        9.95263671875,
+        21.41796875
+      ],
+      "wall_ms": 1463.516916,
+      "max_rss_bytes": 74399744,
+      "metrics": {
+        "draw_ms": 362.903448,
+        "submit_ms": 959.0850829999999,
+        "encode_ms": 1050.792088150978,
+        "mux_ms": 31.426421761512756,
+        "copy_ms": 76.96804130077362,
+        "drain_ms": 788.6834137439728,
+        "setup_ms": 3.191084,
+        "wall_ms": 1450.851292
+      },
+      "output_bytes": 7192189,
+      "sha256": "1c641ed303656ceb6885f90d81fd43b6a07f29a1264ed013c850668dc044fdd3"
+    }
+  ],
+  "notes": [
+    "Fresh process for every measurement. Round 0 is the first invocation per task.",
+    "No cache purge. Version checks precede timing. OS and bundler caches can be shared across tasks, prior sessions, and warm rounds.",
+    "Wall time includes process startup and /usr/bin/time, excludes verification.",
+    "RSS from macOS time -lp is not a sum of the process tree.",
+    "Profile FPS uses in-process draw time, excluding startup, encoding and muxing.",
+    "Disk bytes use du -sk before timing excluding .cache. Executable sizes exclude dynamic libraries, system frameworks and external tools.",
+    "node_modules includes its browser subtree. The Node executable is separate."
+  ],
+  "warm_medians": {
+    "remotion-still-1280x720": {
+      "wall_ms": 2672.031041,
+      "max_rss_bytes": 657014784,
+      "output_bytes": 51172
+    },
+    "remotion-still-1920x1080": {
+      "wall_ms": 2557.364917,
+      "max_rss_bytes": 657227776,
+      "output_bytes": 89335
+    },
+    "remotion-still-3840x2160": {
+      "wall_ms": 2794.345292,
+      "max_rss_bytes": 657555456,
+      "output_bytes": 238950
+    },
+    "remotion-video": {
+      "wall_ms": 9179.418083,
+      "max_rss_bytes": 670531584,
+      "output_bytes": 1359970
+    },
+    "tideframe-compact-video": {
+      "wall_ms": 1419.837417,
+      "max_rss_bytes": 71090176,
+      "output_bytes": 1345771
+    },
+    "tideframe-profile": {
+      "wall_ms": 427.816416,
+      "max_rss_bytes": 40026112,
+      "draw_ms": 413.463871,
+      "draw_fps": 1306.0391436232649,
+      "scene_draw_ms": [
+        64.66228699999999,
+        138.382668,
+        30.854296,
+        51.890585,
+        91.489293,
+        44.014829
+      ],
+      "scene_fps": [
+        1391.8468426580707,
+        650.3704640237172,
+        2916.9357810011284,
+        1734.4186811538161,
+        983.7216689388997,
+        2044.7654130384103
+      ]
+    },
+    "tideframe-still-1280x720": {
+      "wall_ms": 27.407375,
+      "max_rss_bytes": 24231936,
+      "output_bytes": 55056
+    },
+    "tideframe-still-1920x1080": {
+      "wall_ms": 38.494625,
+      "max_rss_bytes": 33685504,
+      "output_bytes": 95068
+    },
+    "tideframe-still-3840x2160": {
+      "wall_ms": 83.916875,
+      "max_rss_bytes": 84377600,
+      "output_bytes": 263586
+    },
+    "tideframe-video": {
+      "wall_ms": 1463.516916,
+      "max_rss_bytes": 74874880,
+      "output_bytes": 7192189
+    },
+    "tideframe-x264-video": {
+      "wall_ms": 1955.724,
+      "max_rss_bytes": 435404800,
+      "output_bytes": 1446243
+    }
+  },
+  "commit_at_end": "60a8b78d012163e9aae756dc56a261d0254fdd22",
+  "dirty_at_end": false
+}

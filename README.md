@@ -26,6 +26,14 @@ This renders the 18-second film above at 1280×720 and 30 fps. The README previe
 
 To install the CLI on your path, run `cargo install --locked --path .`. For an installed CLI you can use `tideframe` in place of `"$tf"`.
 
+## How fast is it?
+
+On one 10-core Apple M4, Tideframe exported the film above in **1.46 seconds** with VideoToolbox. Remotion 4.0.548 took **9.18 seconds** to render the same scene data with four tabs and x264. With both workflows set to x264 at CRF 16 and the medium preset, Tideframe took **1.96 seconds**. These are medians of five warm exports, including startup and writing the file.
+
+![Median export times and MP4 sizes for the 18-second Tidal Forces benchmark](docs/benchmark.svg)
+
+The default hardware settings produce the largest file here. For a similar file size, try `--bitrate 600000` on this fixture. For the closest visual match to the reference, use `--encoder x264`. The [benchmark report](docs/benchmarks.md) includes the raw measurements, fresh-start results, and image comparisons across all 540 frames.
+
 ## Make a composition
 
 Save this as `orbit.json`. The orange disc crosses the frame behind the title. Change the keyframes, colour or text, then render with `"$tf" render orbit.json build/orbit.mp4`.

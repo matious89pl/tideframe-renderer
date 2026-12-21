@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="418" viewBox="0 0 1000 418" role="img" aria-labelledby="heading desc">
+<title id="heading">Time to export an 18-second film on an Apple M4</title>
+<desc id="desc">Tideframe · default 1.46 seconds, 7.19 megabytes. Tideframe · 600 kbps 1.42 seconds, 1.35 megabytes. Tideframe · x264 1.96 seconds, 1.45 megabytes. Remotion · x264 9.18 seconds, 1.36 megabytes.</desc>
+<rect width="1000" height="418" rx="20" fill="#0D172B"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+<text x="40" y="56" font-size="34" font-weight="700" fill="#FFF5DF" text-anchor="start">Time to export an 18-second film</text>
+<text x="960" y="54" font-size="19" font-weight="700" fill="#85C6FF" text-anchor="end">APPLE M4</text>
+<text x="40" y="94" font-size="20" font-weight="500" fill="#BECBDC" text-anchor="start">540 frames  /  1280 × 720  /  H.264  /  Median of five warm runs</text>
+<text x="40" y="148" font-size="16" font-weight="650" fill="#BECBDC" text-anchor="start">RENDERER</text>
+<text x="340" y="148" font-size="16" font-weight="650" fill="#BECBDC" text-anchor="start">SHORTER IS FASTER</text>
+<text x="807" y="148" font-size="16" font-weight="650" fill="#BECBDC" text-anchor="end">TIME</text>
+<text x="960" y="148" font-size="16" font-weight="650" fill="#BECBDC" text-anchor="end">FILE SIZE</text>
+<path d="M40 162H960" stroke="#435068"/>
+<text x="40" y="202" font-size="23" font-weight="570" fill="#FFF5DF" text-anchor="start">Tideframe · default</text>
+<rect x="340" y="184" width="340" height="18" rx="4" fill="#24324A"/>
+<rect x="340" y="184" width="54.21" height="18" rx="4" fill="#82C8FF"/>
+<text x="807" y="202" font-size="24" font-weight="700" fill="#FFF5DF" text-anchor="end">1.46 s</text>
+<text x="960" y="202" font-size="22" font-weight="500" fill="#D6E0EE" text-anchor="end">7.19 MB</text>
+<text x="40" y="259" font-size="23" font-weight="570" fill="#FFF5DF" text-anchor="start">Tideframe · 600 kbps</text>
+<rect x="340" y="241" width="340" height="18" rx="4" fill="#24324A"/>
+<rect x="340" y="241" width="52.59" height="18" rx="4" fill="#82C8FF"/>
+<text x="807" y="259" font-size="24" font-weight="700" fill="#FFF5DF" text-anchor="end">1.42 s</text>
+<text x="960" y="259" font-size="22" font-weight="500" fill="#D6E0EE" text-anchor="end">1.35 MB</text>
+<text x="40" y="316" font-size="23" font-weight="570" fill="#FFF5DF" text-anchor="start">Tideframe · x264</text>
+<rect x="340" y="298" width="340" height="18" rx="4" fill="#24324A"/>
+<rect x="340" y="298" width="72.44" height="18" rx="4" fill="#82C8FF"/>
+<text x="807" y="316" font-size="24" font-weight="700" fill="#FFF5DF" text-anchor="end">1.96 s</text>
+<text x="960" y="316" font-size="22" font-weight="500" fill="#D6E0EE" text-anchor="end">1.45 MB</text>
+<text x="40" y="373" font-size="23" font-weight="570" fill="#FFF5DF" text-anchor="start">Remotion · x264</text>
+<rect x="340" y="355" width="340" height="18" rx="4" fill="#24324A"/>
+<rect x="340" y="355" width="340.00" height="18" rx="4" fill="#FF845B"/>
+<text x="807" y="373" font-size="24" font-weight="700" fill="#FFF5DF" text-anchor="end">9.18 s</text>
+<text x="960" y="373" font-size="22" font-weight="500" fill="#D6E0EE" text-anchor="end">1.36 MB</text>
+</g>
+</svg>

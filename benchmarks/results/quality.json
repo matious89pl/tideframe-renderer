@@ -1,0 +1,63 @@
+{
+  "round": 1,
+  "reference": "remotion-video",
+  "comparisons": {
+    "tideframe-video": {
+      "frames": 540,
+      "fps": 30,
+      "mean_rgb_ssim": 0.9917901833333334,
+      "min_rgb_ssim": 0.980779,
+      "worst_frame": 358,
+      "scene_mean_rgb_ssim": [
+        0.9856197666666666,
+        0.9949308222222222,
+        0.9976899666666666,
+        0.9837778444444445,
+        0.9933607444444444,
+        0.9953619555555555
+      ],
+      "sha256": {
+        "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
+        "candidate": "60e16defdb7f75a737ee718970e3ca838ce2c08cf252ab4a4bae6cd2047765e6"
+      }
+    },
+    "tideframe-compact-video": {
+      "frames": 540,
+      "fps": 30,
+      "mean_rgb_ssim": 0.987249037037037,
+      "min_rgb_ssim": 0.965704,
+      "worst_frame": 355,
+      "scene_mean_rgb_ssim": [
+        0.9792095333333334,
+        0.9901631555555556,
+        0.9968012888888889,
+        0.9749131888888889,
+        0.9889786666666667,
+        0.9934283888888888
+      ],
+      "sha256": {
+        "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
+        "candidate": "284fb567bb5a7f853a52cd7d2d43b931409362117b1f3356aae05e8394dece9c"
+      }
+    },
+    "tideframe-x264-video": {
+      "frames": 540,
+      "fps": 30,
+      "mean_rgb_ssim": 0.9957509944444445,
+      "min_rgb_ssim": 0.990479,
+      "worst_frame": 10,
+      "scene_mean_rgb_ssim": [
+        0.9944676888888889,
+        0.9955981,
+        0.998288,
+        0.9942055555555556,
+        0.9963403555555556,
+        0.9956062666666666
+      ],
+      "sha256": {
+        "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
+        "candidate": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+      }
+    }
+  }
+}

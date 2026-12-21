@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Measure a fresh 1080p still with no pre-existing project bundler cache."""
+import json
+from pathlib import Path
+import runpy
+import shutil
+import statistics
+import subprocess as sp
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SIZE = "1920x1080"
+
+
+def copy_project(work):
+    # APFS clones keep installed packages local. Only touch the temporary copy.
+    for name in ("scripts/bench", "fixtures/cinema.json", "target/release/tideframe",
+                 "benchmarks/remotion/package.json", "benchmarks/remotion/package-lock.json",
+                 "benchmarks/remotion/index.jsx", "benchmarks/remotion/node_modules"):
+        dest = work / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        sp.run(["cp", "-cR", (ROOT / name).resolve(strict=True), dest], check=True)
+    cache = work / "benchmarks/remotion/node_modules/.cache"
+    if cache.is_symlink():
+        cache.unlink()
+    elif cache.exists():
+        shutil.rmtree(cache)
+    (work / "build").mkdir()
+
+
+def main():
+    source = runpy.run_path(str(ROOT / "scripts/bench"))
+    source["remotion_browser"]()
+    base = ROOT / "build/bench"
+    base.mkdir(parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(dir=base, prefix="startup-"))
+    print(f"Output in {directory}", flush=True)
+    commit, dirty = source["revision"]()
+    hashes = {path: source["sha256"](ROOT / path) for path in
+              ("scripts/bench", "fixtures/cinema.json", "benchmarks/remotion/index.jsx",
+               "benchmarks/remotion/package-lock.json", "target/release/tideframe")}
+    hashes["scripts/bench-startup"] = source["sha256"](Path(__file__))
+    rows = []
+    for i in range(5):
+        with tempfile.TemporaryDirectory(dir=directory, suffix=".noindex") as temp:
+            work = Path(temp)
+            copy_project(work)
+            bench = runpy.run_path(str(work / "scripts/bench"))
+            browser = bench["remotion_browser"]()
+            for job in bench["commands"](directory, i, browser, False):
+                if not job[0].endswith("-still-" + SIZE):
+                    continue
+                row = bench["measure"](i, *job)
+                rows.append(row)
+                print(f"{i}  {row['workflow']:<30} {row['wall_ms']:.2f} ms", flush=True)
+    workflows = sorted({r["workflow"] for r in rows})
+    if len(workflows) != 2 or any(sum(r["workflow"] == w for r in rows) != 5 for w in workflows):
+        raise RuntimeError("Expected five pairs of verified still images")
+    if any(source["sha256"](ROOT / p) != h for p, h in hashes.items() if p != "scripts/bench-startup"):
+        raise RuntimeError("A benchmark input changed during measurement")
+    medians = {w: statistics.median(r["wall_ms"] for r in rows if r["workflow"] == w)
+               for w in workflows}
+    report = dict(commit=commit, dirty=dirty, sha256=hashes, still_frame=source["FRAME"],
+                  note="Fresh project per pair. No bundler cache. No OS cache purge. All pairs included.",
+                  runs=rows, median_ms=medians)
+    (directory / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print("Medians (ms)", medians)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError, sp.CalledProcessError) as error:
+        raise SystemExit(f"bench-startup: {error}")

@@ -1,3 +1,5 @@
 # Tideframe
 
-Follow [AGENTS.md](AGENTS.md) for composition authoring, rendering and verification. The format is documented in [docs/layers.md](docs/layers.md) with a [JSON Schema](schema/tideframe.schema.json). This project uses the standard [MIT License](LICENSE).
+Read [AGENTS.md](AGENTS.md) before starting. For a first clip, run `./scripts/quickstart -- 'Hello Motion'` from this checkout with the user's short title. Read the resulting JSON paths, check the preview and return the video and editable source.
+
+For custom projects and revisions use the [Tideframe skill](skills/tideframe/SKILL.md) and [layer guide](docs/layers.md). This project uses the standard [MIT License](LICENSE).

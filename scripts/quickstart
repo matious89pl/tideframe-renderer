@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Install Tideframe inside this checkout and render an editable title clip."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+CLI = BUILD / "tools/bin/tideframe"
+
+
+def install():
+    if platform.system() != "Darwin" or platform.machine() != "arm64":
+        raise ValueError("Run on an Apple Silicon Mac using a native arm64 terminal.")
+    if int(platform.mac_ver()[0].split(".")[0]) < 13:
+        raise ValueError("Tideframe requires macOS 13 or newer.")
+    if not shutil.which("xcrun") or subprocess.run(
+            ["xcrun", "--find", "clang"], stdout=subprocess.DEVNULL).returncode:
+        raise ValueError("Install Apple's command line tools with xcode-select --install, then retry.")
+    # A just-installed rustup may not be on the calling shell's PATH yet.
+    env = os.environ.copy()
+    if not (shutil.which("rustup") or shutil.which("cargo")):
+        env["PATH"] = os.pathsep.join([str(Path.home() / ".cargo/bin"), *os.get_exec_path()])
+        if not shutil.which("cargo", path=env["PATH"]):
+            raise ValueError("Install stable Rust from https://rustup.rs/ and retry.")
+    print("Installing the release CLI in build/tools …", file=sys.stderr)
+    subprocess.run([ROOT / "scripts/cargo", "install", "--quiet", "--locked", "--path", ".",
+                    "--root", BUILD / "tools", "--target-dir", ROOT / "target"],
+                   cwd=ROOT, env=env, stdout=sys.stderr, check=True)
+
+
+def composition(title):
+    spec = json.loads((ROOT / "fixtures/studio.json").read_text(encoding="utf-8"))
+    spec["$schema"] = "../../schema/tideframe.schema.json"
+    layers = spec["scenes"][0]["layers"]
+    # Turn Studio's split wordmark into one editable line above the moving disc.
+    first, second = layers[-2:]
+    if (first.get("text"), second.get("text")) != ("Tide", "frame"):
+        raise ValueError("Studio's title layers changed. Update the starter before rendering.")
+    # Conservative width estimate for the system font. Keep wider letters at one em.
+    units = sum(0.65 if c.isascii() and c.islower() and c not in "mw" else 1 for c in title)
+    size = min(180, int(910 / units))
+    first.update(text=title, align="centre", x=540, y=210, size=size, tracking=round(-0.03 * size, 2))
+    for key in first["keys"]:
+        if "dy" in key:
+            key["dy"] *= 0.5
+    layers.pop()
+    return spec
+
+
+def run(*args):
+    return json.loads(subprocess.check_output([CLI, *args], cwd=ROOT))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("title", nargs="?", default="Hello Motion", help="short title for the clip")
+    title = parser.parse_args().title.strip()
+    if not title or len(title) > 24 or not title.isprintable() or "*" in title:
+        parser.error("Use 1 to 24 printable characters on one line without markup (*).")
+    install()
+    out = Path(tempfile.mkdtemp(prefix="clip-", dir=BUILD))
+    scene, preview, video = out / "scene.json", out / "preview.png", out / "studio.mp4"
+    scene.write_text(json.dumps(composition(title), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    info = run("inspect", scene, "--json")
+    run("still", scene, "60", preview)
+    report = run("render", scene, video)
+    if info["frames"] != 120 or report["frames"] != info["frames"] or not video.stat().st_size:
+        raise ValueError(f"Unexpected export. Review {out}")
+    # Exercise the new MP4 through AVFoundation using the existing video-layer demo.
+    run("profile", "fixtures/showreel.json", "--assets", out, "--size", "320x180")
+    result = {key: info[key] for key in ("width", "height", "frames", "fps", "duration")}
+    result.update(cli=str(CLI), scene=str(scene), preview=str(preview), video=str(video))
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"quickstart: {exc}")

@@ -1,0 +1,17 @@
+# Tideframe
+
+> An MIT-licensed Rust CLI for turning editable JSON motion graphics into PNG stills and H.264 MP4s on Apple Silicon Macs. A coding agent can author and revise the scene. Rendering runs locally without a browser.
+
+## Start here
+
+- [Agent instructions](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/AGENTS.md) — local setup, first clip and checks
+- [Tideframe skill](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/skills/tideframe/SKILL.md) — custom compositions, previews, revisions and batches
+- [README](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/README.md) — prerequisites, copyable prompt and terminal commands
+
+## Authoring
+
+- [Layer guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/layers.md) — coordinates, text, keyframes, media, fades and audio
+- [JSON Schema](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/schema/tideframe.schema.json) — composition fields and types
+- [Square animation](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/studio.json) — four seconds with system fonts
+- [Landscape film](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/cinema.json) — six scenes with animated text and shapes
+- [Embedded video](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/showreel.json) — uses the square export as studio.mp4

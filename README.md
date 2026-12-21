@@ -2,18 +2,52 @@
 
 Render motion graphics from JSON on an Apple Silicon Mac. A single Rust CLI turns text, shapes, images and video clips into PNGs or H.264 MP4s using Apple's graphics and media frameworks. The default export works offline without Node, Chromium or FFmpeg.
 
-![Tidal Forces, an animated six-scene typography and geometry study rendered by Tideframe](docs/tidal-forces.gif)
+![Two renders of one editable scene, Hello Motion on the left and the Blue Hour revision on the right](docs/first-edit.gif)
 
-[Open the scene file](fixtures/cinema.json) · [Layer guide](docs/layers.md) · [JSON Schema](schema/tideframe.schema.json) · [Benchmarks](docs/benchmarks.md) · [Guide for code assistants](AGENTS.md)
+## Make your first clip with a coding agent
 
-## Render your first video
+Paste this into Codex, Claude Code or another agent with terminal access on your **Apple Silicon Mac**. Replace `Hello Motion` with your product name. The [starter](#setup) uses Apple command line tools, stable Rust and Python 3.9+.
 
-Use macOS 13 or later, Xcode Command Line Tools and current stable Rust. The examples below run from the project root.
+```text
+Clone https://github.com/matious89pl/tideframe-renderer into a new folder on my Mac, read AGENTS.md and run ./scripts/quickstart -- 'Hello Motion' to install locally. Check the preview and give me the MP4, PNG and editable JSON.
+```
+
+Prefer Terminal? From a directory that doesn't already contain `tideframe-renderer`, run this one line.
 
 ```sh
-git clone https://github.com/matious89pl/tideframe-renderer.git
-cd tideframe-renderer
-./scripts/cargo build --locked --release
+git clone --depth 1 https://github.com/matious89pl/tideframe-renderer.git && cd tideframe-renderer && ./scripts/quickstart -- 'Hello Motion'
+```
+
+The [script](scripts/quickstart) installs the CLI inside the checkout and renders a four-second clip at 1080 × 1080 and 30 fps. It prints full paths to `scene.json`, `preview.png` and `studio.mp4` in a new `build/clip-…/` folder. Each run preserves your earlier clips. Use up to 24 characters without asterisks.
+
+To use the installed CLI in the examples below, run `tf=./build/tools/bin/tideframe` in the cloned directory.
+
+**Make the second clip** by sending this follow-up in the same conversation.
+
+```text
+Use that same scene. Change the title to “Blue Hour”, turn the orange disc gold and make the stripes navy. Keep the original and give me the new MP4, preview and JSON.
+```
+
+The agent edits the JSON and Tideframe renders it locally. Agents can read the [project instructions](AGENTS.md), use the [standalone Tideframe skill](skills/tideframe/SKILL.md) in other projects or fetch the [LLM index](llms.txt). No plugin is required.
+
+## Setup
+
+Use macOS 13 or later on Apple Silicon with Git, [Apple command line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) and [stable Rust](https://rustup.rs/). The starter also uses Python 3.9+ with the standard library. The first build downloads Rust dependencies. Rendering works offline.
+
+- If the Apple tools are missing, run `xcode-select --install` and finish the macOS installer.
+- If rustup is already installed without a stable toolchain, run `rustup toolchain install stable`.
+- Already cloned? From the repository root, run `./scripts/quickstart -- 'Hello Motion'`. No changes to your shell profile are required.
+
+## Render the full 18-second demo
+
+![Tidal Forces, an animated six-scene typography and geometry study rendered by Tideframe](docs/tidal-forces.gif)
+
+[Open the scene file](fixtures/cinema.json) · [Layer guide](docs/layers.md) · [JSON Schema](schema/tideframe.schema.json) · [Benchmarks](docs/benchmarks.md)
+
+From the root of the checkout, use this standalone build to render the film above without Python. If you already set `tf` after the quickstart, skip the first two lines.
+
+```sh
+./scripts/cargo build --locked --release --target-dir target
 tf=./target/release/tideframe
 
 "$tf" inspect fixtures/cinema.json --json
@@ -24,7 +58,7 @@ open build/cinema.mp4
 
 This renders the 18-second film above at 1280×720 and 30 fps. The README preview runs at a lower resolution and frame rate. Try `--size 1920x1080` for a larger export, or `--size 640x360` for a draft. Still images and movies share the same frame sampler.
 
-To install the CLI on your path, run `cargo install --locked --path .`. For an installed CLI you can use `tideframe` in place of `"$tf"`.
+To install the CLI in your usual Cargo bin directory instead, run `./scripts/cargo install --locked --path .`. If that directory is on your path, use `tideframe` in place of `"$tf"`.
 
 ## How fast is it?
 
@@ -85,6 +119,10 @@ Layer order is back to front. Positions use design pixels. Key times use seconds
 Tideframe reads its own structured scene format. It does not execute React components, JavaScript expressions or CSS. It currently targets SDR video on macOS, with integer frame rates, one optional soundtrack and no built-in editor. Pick the font files and source dimensions explicitly for repeatable results across machines. System fonts and hardware encoders can vary by OS and chip.
 
 The optional [Remotion reference](benchmarks/remotion) uses the same scene data for measurement. Only this benchmark needs Node and a browser. Its dependencies have their own licences.
+
+## Feedback
+
+[Share what you tried or where you got stuck](https://github.com/matious89pl/tideframe-renderer/issues). Which clip did you make, and what did you want to change next? Remove personal paths and private assets from examples before sharing.
 
 ## Development
 

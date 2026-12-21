@@ -1,0 +1,3 @@
+interface:
+  display_name: "Tideframe"
+  short_description: "Render editable motion graphics on Apple Silicon"

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# Homebrew's rustup can be on PATH without its cargo or clippy proxies.
+if command -v rustup >/dev/null; then
+  toolchain_cargo="$(rustup which --toolchain stable cargo)"
+  export PATH="$(dirname "$toolchain_cargo"):$PATH"
+fi
+exec cargo "$@"

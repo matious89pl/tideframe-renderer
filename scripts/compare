@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Compare two 540-frame Cinema exports in displayed RGB, outside the timer."""
+import argparse
+from fractions import Fraction
+import hashlib
+import json
+from pathlib import Path
+import re
+from statistics import mean
+import subprocess as sp
+import tempfile
+
+FRAMES, FPS = 540, 30
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def verify(path):
+    raw = sp.check_output([
+        "ffprobe", "-v", "error", "-show_entries",
+        "stream=codec_name,pix_fmt,width,height,time_base,duration_ts:packet=pts",
+        "-of", "json", path,
+    ])
+    data = json.loads(raw)
+    stream, = data["streams"]
+    if (stream["codec_name"], stream["pix_fmt"], stream["width"], stream["height"]) != (
+            "h264", "yuv420p", 1280, 720):
+        raise ValueError(f"{path.name} requires 1280×720 H.264 in 4:2:0")
+    unit = Fraction(stream["time_base"])
+    times = sorted(p["pts"] * unit for p in data["packets"])
+    if times != [Fraction(i, FPS) for i in range(FRAMES)] or stream["duration_ts"] * unit != 18:
+        raise ValueError(f"{path.name} has an unexpected duration or presentation timestamp")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def compare(work, reference, candidate):
+    # A direct YUV comparison would ignore differences in matrix tags.
+    graph = (
+        "[0:v]format=gbrp,split[r][rp];[1:v]format=gbrp,split[c][cp];"
+        "[r][c]ssim=stats_file=scores.txt:shortest=1[metric];"
+        "[rp]select='eq(mod(n,90),45)',scale=448:252[ref];"
+        "[cp]select='eq(mod(n,90),45)',scale=448:252[got];"
+        "[ref][got]hstack=inputs=2,tile=1x6[sheet]"
+    )
+    sp.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", reference, "-i", candidate,
+            "-filter_complex", graph, "-map", "[metric]", "-f", "null", "-",
+            "-map", "[sheet]", "-frames:v", "1", "samples.png"], cwd=work, check=True)
+    stats = (work / "scores.txt").read_text()
+    scores = [float(s) for s in re.findall(r"All:([-0-9.]+)", stats)]
+    if len(scores) != FRAMES:
+        raise ValueError(f"Expected {FRAMES} decoded pairs, received {len(scores)}")
+    return {
+        "frames": FRAMES, "fps": FPS, "mean_rgb_ssim": mean(scores),
+        "min_rgb_ssim": min(scores), "worst_frame": scores.index(min(scores)),
+        "scene_mean_rgb_ssim": [mean(scores[i:i + 90]) for i in range(0, FRAMES, 90)],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path, help="Remotion MP4")
+    parser.add_argument("candidate", type=Path, help="Tideframe MP4")
+    args = parser.parse_args()
+    reference, candidate = args.reference.resolve(), args.candidate.resolve()
+    hashes = {"reference": verify(reference), "candidate": verify(candidate)}
+    base = ROOT / "build" / "comparisons"
+    base.mkdir(parents=True, exist_ok=True)
+    destination = Path(tempfile.mkdtemp(dir=base, prefix="cinema-"))
+    report = dict(compare(destination, reference, candidate), sha256=hashes)
+    (destination / "quality.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report, indent=2))
+    print(f"{destination / 'samples.png'} (left reference, right Tideframe)")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, sp.CalledProcessError) as error:
+        raise SystemExit(f"compare: {error}")

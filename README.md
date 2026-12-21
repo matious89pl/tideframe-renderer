@@ -1,0 +1,94 @@
+# Tideframe
+
+Render motion graphics from JSON on an Apple Silicon Mac. A single Rust CLI turns text, shapes, images and video clips into PNGs or H.264 MP4s using Apple's graphics and media frameworks. The default export works offline without Node, Chromium or FFmpeg.
+
+![Tidal Forces, an animated six-scene typography and geometry study rendered by Tideframe](docs/tidal-forces.gif)
+
+[Open the scene file](fixtures/cinema.json) · [Layer guide](docs/layers.md) · [JSON Schema](schema/tideframe.schema.json) · [Benchmarks](docs/benchmarks.md) · [Guide for code assistants](AGENTS.md)
+
+## Render your first video
+
+Use macOS 13 or later, Xcode Command Line Tools and current stable Rust. The examples below run from the project root.
+
+```sh
+git clone https://github.com/matious89pl/tideframe-renderer.git
+cd tideframe-renderer
+./scripts/cargo build --locked --release
+tf=./target/release/tideframe
+
+"$tf" inspect fixtures/cinema.json --json
+"$tf" still fixtures/cinema.json 45 build/poster.png
+"$tf" render fixtures/cinema.json build/cinema.mp4
+open build/cinema.mp4
+```
+
+This renders the 18-second film above at 1280×720 and 30 fps. The README preview runs at a lower resolution and frame rate. Try `--size 1920x1080` for a larger export, or `--size 640x360` for a draft. Still images and movies share the same frame sampler.
+
+To install the CLI on your path, run `cargo install --locked --path .`. For an installed CLI you can use `tideframe` in place of `"$tf"`.
+
+## Make a composition
+
+Save this as `orbit.json`. The orange disc crosses the frame behind the title. Change the keyframes, colour or text, then render with `"$tf" render orbit.json build/orbit.mp4`.
+
+```json
+{
+  "$schema": "./schema/tideframe.schema.json",
+  "id": "Orbit",
+  "width": 1280, "height": 720, "fps": 30,
+  "theme": "dark", "transitionFrames": 0,
+  "scenes": [{
+    "kind": "layers", "duration": 3,
+    "layers": [
+      {
+        "type": "rect", "x": 640, "y": 360,
+        "width": 360, "height": 360, "radius": 180, "colour": "#FA542C",
+        "keys": [{"at": 0, "dx": -400}, {"at": 3, "dx": 400}]
+      },
+      {
+        "type": "text", "x": 640, "y": 360, "text": "Orbit",
+        "size": 170, "weight": 800, "tracking": -5,
+        "keys": [{"at": 0, "dy": 48}, {"at": 0.7, "ease": "spring"}]
+      }
+    ]
+  }]
+}
+```
+
+Layer order is back to front. Positions use design pixels. Key times use seconds from the start of the scene. The [format guide](docs/layers.md) covers easing, masks, timing, fonts, media playback, transitions and batch variants.
+
+## More workflows
+
+| Task | Command after building |
+| --- | --- |
+| Make a square loop | `"$tf" render fixtures/studio.json build/studio.mp4` |
+| Place that movie inside a landscape design | `"$tf" render fixtures/showreel.json build/showreel.mp4 --assets build` |
+| Add one licensed soundtrack | `"$tf" render fixtures/studio.json build/music.mp4 --audio music.wav` |
+| Render every JSON file in a directory | `"$tf" batch compositions build/videos --assets assets` |
+| Measure drawing without encoding | `"$tf" profile fixtures/cinema.json` |
+| Use software H.264 | `"$tf" render fixtures/cinema.json build/software.mp4 --encoder x264` |
+
+- The default asset root is `assets/` under your current directory. System fonts work without any files. Local font faces are loaded without system registration.
+- H.264 uses even dimensions and VideoToolbox hardware acceleration. `--bitrate` sets the target in bits per second. It defaults to 8,000,000.
+- Audio and software H.264 need FFmpeg on PATH. The software encoder uses libx264 at CRF 16 with the medium preset. The native batch path supports shared tails without FFmpeg. To skip reuse, pass `--no-reuse` immediately after the output directory.
+- Exports print JSON to stdout and errors to stderr. A successful export replaces an existing output at the same path. Each movie is installed atomically. Use a new path to keep earlier versions.
+
+## Scope
+
+Tideframe reads its own structured scene format. It does not execute React components, JavaScript expressions or CSS. It currently targets SDR video on macOS, with integer frame rates, one optional soundtrack and no built-in editor. Pick the font files and source dimensions explicitly for repeatable results across machines. System fonts and hardware encoders can vary by OS and chip.
+
+The optional [Remotion reference](benchmarks/remotion) uses the same scene data for measurement. Only this benchmark needs Node and a browser. Its dependencies have their own licences.
+
+## Development
+
+```sh
+./scripts/check
+./scripts/cargo build --locked --release
+./scripts/cargo test --locked -- --ignored
+./scripts/smoke
+```
+
+The first command checks formatting, Clippy, tests and fixture inspection. The last two also require VideoToolbox and ffprobe. The smoke test needs FFmpeg with libx264. It generates short local inputs, checks decoded frames and packet timestamps, and tests audio, shared batch segments and failure recovery.
+
+Rust handles scheduling, validation, easing and layout. The [native bridge](native) uses Core Text and Core Graphics for drawing, AVFoundation for local video input and MP4 writing, and VideoToolbox for compression. [Renderer::draw](src/render/shared.rs) returns the selected frame as borrowed, top-down BGRA pixels. The CLI streams frames directly to the encoder without a directory of intermediate stills.
+
+[MIT License](LICENSE)

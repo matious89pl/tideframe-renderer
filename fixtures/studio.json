@@ -1,0 +1,234 @@
+{
+  "id": "Tideframe-Studio",
+  "width": 1080,
+  "height": 1080,
+  "fps": 30,
+  "transitionFrames": 0,
+  "theme": "light",
+  "scenes": [
+    {
+      "kind": "layers",
+      "duration": 4,
+      "layers": [
+        {"type": "rect", "x": 540, "y": 540, "width": 1080, "height": 1080, "colour": "#F5F0E5"},
+        {
+          "type": "rect",
+          "x": 326,
+          "y": 614,
+          "width": 494,
+          "height": 494,
+          "colour": "#FC562B",
+          "radius": 247,
+          "keys": [{"at": 0}, {"at": 2, "dx": 428}, {"at": 4}]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 635,
+          "width": 1800,
+          "height": 36.0,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 0.65, "rotate": -11},
+            {"at": 1.95, "rotate": 10, "dy": -42},
+            {"at": 2.45, "rotate": 10, "dy": -42},
+            {"at": 3.42, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 695,
+          "width": 1800,
+          "height": 37.6,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 0.695, "rotate": -11},
+            {"at": 1.995, "rotate": 10, "dy": -42},
+            {"at": 2.495, "rotate": 10, "dy": -42},
+            {"at": 3.465, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 755,
+          "width": 1800,
+          "height": 39.2,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 0.74, "rotate": -11},
+            {"at": 2.04, "rotate": 10, "dy": -42},
+            {"at": 2.54, "rotate": 10, "dy": -42},
+            {"at": 3.51, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 815,
+          "width": 1800,
+          "height": 40.8,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 0.785, "rotate": -11},
+            {"at": 2.085, "rotate": 10, "dy": -42},
+            {"at": 2.585, "rotate": 10, "dy": -42},
+            {"at": 3.555, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 875,
+          "width": 1800,
+          "height": 42.4,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 0.83, "rotate": -11},
+            {"at": 2.13, "rotate": 10, "dy": -42},
+            {"at": 2.63, "rotate": 10, "dy": -42},
+            {"at": 3.6, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 935,
+          "width": 1800,
+          "height": 44.0,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 0.875, "rotate": -11},
+            {"at": 2.175, "rotate": 10, "dy": -42},
+            {"at": 2.675, "rotate": 10, "dy": -42},
+            {"at": 3.645, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 995,
+          "width": 1800,
+          "height": 45.6,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 0.92, "rotate": -11},
+            {"at": 2.22, "rotate": 10, "dy": -42},
+            {"at": 2.72, "rotate": 10, "dy": -42},
+            {"at": 3.69, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 1055,
+          "width": 1800,
+          "height": 47.2,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 0.965, "rotate": -11},
+            {"at": 2.265, "rotate": 10, "dy": -42},
+            {"at": 2.765, "rotate": 10, "dy": -42},
+            {"at": 3.735, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 1115,
+          "width": 1800,
+          "height": 48.8,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 1.01, "rotate": -11},
+            {"at": 2.31, "rotate": 10, "dy": -42},
+            {"at": 2.81, "rotate": 10, "dy": -42},
+            {"at": 3.78, "rotate": -11}
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 540,
+          "y": 1175,
+          "width": 1800,
+          "height": 50.4,
+          "colour": "#153DCA",
+          "keys": [
+            {"at": 0, "rotate": -11},
+            {"at": 1.055, "rotate": -11},
+            {"at": 2.355, "rotate": 10, "dy": -42},
+            {"at": 2.855, "rotate": 10, "dy": -42},
+            {"at": 3.825, "rotate": -11}
+          ]
+        },
+        {
+          "type": "text",
+          "x": 78,
+          "y": 75,
+          "text": "MOTION   /   01",
+          "size": 25,
+          "weight": 600,
+          "colour": "#102344",
+          "align": "left",
+          "tracking": 1.5
+        },
+        {
+          "type": "text",
+          "x": 1002,
+          "y": 75,
+          "text": "00:04",
+          "size": 25,
+          "weight": 600,
+          "colour": "#102344",
+          "align": "right",
+          "tracking": 1.5
+        },
+        {"type": "rect", "x": 599, "y": 75, "width": 554, "height": 2, "colour": "#102344"},
+        {
+          "type": "rect",
+          "x": 322,
+          "y": 75,
+          "width": 22,
+          "height": 22,
+          "colour": "#FC562B",
+          "radius": 11,
+          "keys": [{"at": 0}, {"at": 2, "dx": 554}, {"at": 4}]
+        },
+        {
+          "type": "text",
+          "x": 463,
+          "y": 205,
+          "text": "Tide",
+          "size": 190,
+          "weight": 700,
+          "colour": "#102344",
+          "align": "right",
+          "tracking": -6,
+          "keys": [{"at": 0}, {"at": 0.65}, {"at": 1.8, "dy": 115}, {"at": 2.24, "dy": 115}, {"at": 3.38}]
+        },
+        {
+          "type": "text",
+          "x": 463,
+          "y": 205,
+          "text": "frame",
+          "size": 190,
+          "weight": 700,
+          "colour": "#102344",
+          "align": "left",
+          "tracking": -6,
+          "keys": [{"at": 0}, {"at": 1.15, "dy": 15}, {"at": 2}, {"at": 2.85, "dy": 15}, {"at": 3.8}]
+        }
+      ]
+    }
+  ]
+}

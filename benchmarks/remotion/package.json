@@ -1,0 +1,15 @@
+{
+  "name": "tideframe-benchmark-reference",
+  "private": true,
+  "license": "MIT",
+  "version": "1.0.0",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  }
+}

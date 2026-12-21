@@ -1,0 +1,38 @@
+{
+  "id": "Tideframe-Showreel",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "transitionFrames": 0,
+  "theme": "dark",
+  "scenes": [
+    {
+      "kind": "layers",
+      "duration": 4,
+      "layers": [
+        {"type":"rect","x":960,"y":540,"width":1920,"height":1080,"colour":"#0E1D37"},
+        {"type":"rect","x":129,"y":135,"width":42,"height":42,"colour":"#FF5B30","radius":21},
+        {"type":"text","x":176,"y":134,"text":"TIDEFRAME  /  STUDIO","size":28,"weight":600,"tracking":3,"colour":"#F5F0E5","align":"left"},
+        {
+          "type":"text","x":98,"y":418,"text":"Native","size":216,"weight":700,"tracking":-7,"colour":"#F5F0E5","align":"left",
+          "keys":[{"at":0},{"at":1.1,"dy":-18},{"at":2.5,"dy":12},{"at":4}]
+        },
+        {
+          "type":"text","x":98,"y":616,"text":"motion.","size":216,"weight":700,"tracking":-7,"colour":"#FF5B30","align":"left",
+          "keys":[{"at":0},{"at":1.35,"dx":64},{"at":2.5,"dx":36},{"at":4}]
+        },
+        {"type":"rect","x":480,"y":885,"width":744,"height":3,"colour":"#60738E"},
+        {
+          "type":"rect","x":108,"y":885,"width":26,"height":26,"radius":13,"colour":"#FF5B30",
+          "keys":[{"at":0},{"at":2,"dx":744},{"at":4}]
+        },
+        {"type":"text","x":108,"y":948,"text":"120 FRAMES","size":26,"weight":500,"tracking":2.8,"colour":"#BDCCE4","align":"left"},
+        {"type":"text","x":852,"y":948,"text":"30 FPS","size":26,"weight":500,"tracking":2.8,"colour":"#BDCCE4","align":"right"},
+        {
+          "type":"video","x":1396,"y":540,"file":"studio.mp4","width":820,"height":820,"radius":54,"loop":true,
+          "keys":[{"at":0,"rotate":-3},{"at":2,"rotate":3,"scale":1.06,"dx":-24},{"at":4,"rotate":-3}]
+        }
+      ]
+    }
+  ]
+}

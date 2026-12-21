@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+./scripts/cargo fmt --all -- --check
+./scripts/cargo clippy --locked --all-targets -- -D warnings
+./scripts/cargo test --locked
+for file in fixtures/*.json; do
+  ./scripts/cargo run --quiet --locked -- inspect "$file" --json
+done

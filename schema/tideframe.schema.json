@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPDX-License-Identifier: MIT",
+  "title": "Tideframe composition",
+  "description": "A sequence of layered scenes. Distances use design pixels measured right and down from the top left. Extra top-level fields can hold your own metadata.",
+  "type": "object",
+  "required": ["id", "width", "height", "fps", "transitionFrames", "theme", "scenes"],
+  "additionalProperties": true,
+  "properties": {
+    "$schema": { "type": "string", "description": "Optional path or URL for editor validation." },
+    "id": {
+      "type": "string",
+      "description": "Batch exports use this as the filename. Use 1–251 ASCII letters, digits, hyphens or underscores and keep IDs unique ignoring case."
+    },
+    "width": { "$ref": "#/$defs/dimension" },
+    "height": { "$ref": "#/$defs/dimension" },
+    "fps": { "type": "integer", "minimum": 1, "maximum": 4294967295, "description": "Frames per second." },
+    "transitionFrames": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295,
+      "description": "Crossfade length in frames between adjacent scenes. Use zero for cuts. Each scene must fit both its incoming and outgoing fades."
+    },
+    "theme": { "enum": ["light", "dark"], "description": "Sets the background and default text and accent colours." },
+    "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scene" } }
+  },
+  "$defs": {
+    "dimension": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8192,
+      "description": "Canvas dimension in pixels. Output is limited to 33,554,432 pixels in total. MP4 requires even output dimensions."
+    },
+    "coordinate": { "type": "number", "minimum": -1000000, "maximum": 1000000 },
+    "length": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+    "radius": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000,
+      "default": 0,
+      "description": "Corner radius in pixels. Half the side of a square gives a circle."
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^#[a-fA-F0-9]{6}$",
+      "maxLength": 7,
+      "description": "Opaque RGB colour in #RRGGBB form.",
+      "examples": ["#194BCB"]
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/]",
+      "not": { "pattern": "[:\\\\\\u0000]|^\\.(?:/|$)|(?:^|/)\\.\\.(?:/|$)" },
+      "description": "Local file relative to the asset directory. Use forward slashes. The resolved file must stay inside that directory.",
+      "examples": ["art/cover.png", "clips/intro.mp4"]
+    },
+    "scene": {
+      "type": "object",
+      "required": ["kind", "duration", "layers"],
+      "properties": {
+        "kind": { "const": "layers" },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Seconds including crossfades. The renderer rounds each scene to the nearest frame and requires at least one frame."
+        },
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/layer" },
+          "description": "Drawn in order from back to front."
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": ["x", "y", "type"],
+      "properties": {
+        "type": { "enum": ["rect", "image", "video", "text"] },
+        "x": { "$ref": "#/$defs/coordinate", "description": "Horizontal centre or text alignment anchor." },
+        "y": { "$ref": "#/$defs/coordinate", "description": "Vertical centre of the layer, including all lines of text." },
+        "start": { "type": "number", "minimum": 0, "default": 0, "description": "First visible time in scene seconds." },
+        "end": {
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0,
+          "description": "Exclusive end in scene seconds, later than start. Omit to keep the layer until the scene ends."
+        },
+        "clip": {
+          "type": ["array", "null"],
+          "description": "Fixed canvas mask [left, top, width, height]. The layer moves underneath it.",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            { "$ref": "#/$defs/coordinate" },
+            { "$ref": "#/$defs/coordinate" },
+            { "$ref": "#/$defs/length" },
+            { "$ref": "#/$defs/length" }
+          ]
+        },
+        "keys": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/key" },
+          "description": "Complete poses in strictly increasing time order. The first and last poses hold outside the keyed interval."
+        }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/rect" },
+        { "$ref": "#/$defs/image" },
+        { "$ref": "#/$defs/video" },
+        { "$ref": "#/$defs/text" }
+      ],
+      "unevaluatedProperties": false
+    },
+    "key": {
+      "type": "object",
+      "description": "Each omitted value resets to its default at this key. Rotation and scale pivot around the layer anchor.",
+      "required": ["at"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "type": "number", "minimum": 0, "description": "Seconds from the start of the scene, independent of layer visibility." },
+        "ease": {
+          "enum": ["linear", "smooth", "spring", "hold"],
+          "default": "smooth",
+          "description": "Interpolation into this key. Use hold to jump at the key time."
+        },
+        "dx": { "$ref": "#/$defs/coordinate", "default": 0, "description": "Horizontal offset in pixels." },
+        "dy": { "$ref": "#/$defs/coordinate", "default": 0, "description": "Vertical offset in pixels." },
+        "rotate": { "$ref": "#/$defs/coordinate", "default": 0, "description": "Clockwise rotation in degrees." },
+        "scale": { "type": "number", "minimum": 0, "maximum": 1024, "default": 1, "description": "Uniform scale. Zero hides the layer." },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 }
+      }
+    },
+    "rect": {
+      "title": "Rectangle",
+      "type": "object",
+      "required": ["type", "width", "height", "colour"],
+      "properties": {
+        "type": { "const": "rect" },
+        "width": { "$ref": "#/$defs/length" },
+        "height": { "$ref": "#/$defs/length" },
+        "radius": { "$ref": "#/$defs/radius" },
+        "colour": { "$ref": "#/$defs/colour" },
+        "stroke": {
+          "anyOf": [{ "$ref": "#/$defs/length" }, { "type": "null" }],
+          "description": "Outline width in pixels. Omit for a filled shape."
+        }
+      }
+    },
+    "image": {
+      "title": "Image",
+      "description": "Stretches the image to the specified dimensions. Match the source aspect ratio to preserve proportions.",
+      "type": "object",
+      "required": ["type", "file", "width", "height"],
+      "properties": {
+        "type": { "const": "image" },
+        "file": { "$ref": "#/$defs/file" },
+        "width": { "$ref": "#/$defs/length" },
+        "height": { "$ref": "#/$defs/length" },
+        "radius": { "$ref": "#/$defs/radius" }
+      }
+    },
+    "video": {
+      "title": "Video",
+      "description": "Draws local video frames stretched to the specified dimensions. Playback begins at the layer start. Source audio is ignored.",
+      "type": "object",
+      "required": ["type", "file", "width", "height"],
+      "properties": {
+        "type": { "const": "video" },
+        "file": { "$ref": "#/$defs/file" },
+        "width": { "$ref": "#/$defs/length" },
+        "height": { "$ref": "#/$defs/length" },
+        "radius": { "$ref": "#/$defs/radius" },
+        "offset": { "type": "number", "minimum": 0, "default": 0, "description": "Source start in seconds. Must be less than the video duration." },
+        "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1024, "default": 1, "description": "Playback multiplier. Use 0.5 for half speed." },
+        "loop": { "type": "boolean", "default": false, "description": "Repeat from offset to the source end. Otherwise hold the final frame." }
+      }
+    },
+    "text": {
+      "title": "Text",
+      "type": "object",
+      "required": ["type", "text", "size"],
+      "not": {
+        "required": ["font", "weight"],
+        "properties": {"font": {"type": "string"}, "weight": {"type": "integer"}}
+      },
+      "properties": {
+        "type": { "const": "text" },
+        "text": { "type": "string", "pattern": "\\S", "description": "Use newlines for line breaks and *asterisks* for accent text." },
+        "size": { "type": "number", "minimum": 1, "maximum": 8192, "description": "Font size in pixels." },
+        "font": { "anyOf": [{ "$ref": "#/$defs/file" }, { "type": "null" }], "description": "Path to a local font face. Omit weight when providing a face." },
+        "weight": { "enum": [400, 500, 600, 700, 800, null], "default": 600 },
+        "align": { "enum": ["left", "centre", "right"], "default": "centre", "description": "Align each line to the x anchor." },
+        "tracking": { "$ref": "#/$defs/coordinate", "default": 0, "description": "Extra letter spacing in pixels." },
+        "leading": { "anyOf": [{ "$ref": "#/$defs/length" }, { "type": "null" }], "description": "Distance between lines in pixels. Defaults to the font line height." },
+        "width": { "anyOf": [{ "$ref": "#/$defs/length" }, { "type": "null" }], "description": "Enables balanced word wrapping at this width in pixels." },
+        "colour": { "anyOf": [{ "$ref": "#/$defs/colour" }, { "type": "null" }], "description": "Overrides the theme text colour." },
+        "accent": { "anyOf": [{ "$ref": "#/$defs/colour" }, { "type": "null" }], "description": "Overrides the theme accent colour." }
+      }
+    }
+  }
+}

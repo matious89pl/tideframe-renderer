@@ -9,13 +9,13 @@ Use the user's existing project and renderer when available. Rendering needs App
 
 ## Choose a starting point
 
-- **Install.** If the user requests installation, follow the [agent guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/AGENTS.md) and review the [installer](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh). Use the command below to install without rendering. Stop on any trust error.
+- **Install.** If the user requests installation, follow the [agent guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/AGENTS.md) and review the [installer](https://tideframe.strq.dev/install.sh). Use the command below to install without rendering. Stop on any trust error.
 - **First clip.** Run `"$tf" demo -- 'Hello Motion'` with the user's title as one literal argument, up to 24 printable characters without asterisks. The JSON gives `cli`, `scene`, `preview` and `video` paths. Inspect the preview.
 - **Existing clip.** Edit the previous scene, preserving the original and its assets. The demo starts over each time. Keep `tideframe.schema.json` beside a moved scene.
-- **Custom brief.** Start from [Studio](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/studio.json) for a square loop, [Cinema](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/cinema.json) for a six-scene landscape film or [Showreel](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/showreel.json) to embed a local MP4. Download the individual JSON files you need.
+- **Custom brief.** Start from [Studio](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/studio.json) for a square loop, [Cinema](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/cinema.json) for a six-scene landscape film or [Showreel](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/showreel.json) to embed a local MP4. Download the individual JSON files you need. The [website index](https://tideframe.strq.dev/llms.txt) pairs each film with its editable JSON. Parse large scenes locally and only read the relevant pieces into context.
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh)"
+curl -fsSL https://tideframe.strq.dev/install.sh | bash
 ```
 
 ## Compose

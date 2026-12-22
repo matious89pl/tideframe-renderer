@@ -45,6 +45,8 @@ The release test exercises the real disk image in temporary home directories. It
 
 Tag the verified commit with `v` followed by its version. Attach only `Tideframe-macos-arm64.dmg` and `SHA256SUMS` from the versioned release folder to that GitHub release. Do not modify a published image. Give replacements a new version. Check the public download, checksum and installer from a fresh user directory. Update the default branch only when its referenced release exists.
 
-The download is versioned. The checksum detects corruption. Apple code-signing requirements separately pin the team, certificate type and identifier for each executable and disk image. The downloaded installer itself is executable code. Review it before running it. To pin the script too, use its release tag in place of `main` in the raw GitHub URL.
+Publish the reviewed copy of `install.sh` at [the website installer](https://tideframe.strq.dev/install.sh). Compare the served bytes with the tagged script. Use a clean home directory to check the on-page install and demo commands. Keep the web installer pinned to a working release during the update.
+
+The download is versioned. The checksum detects corruption. Apple code-signing requirements separately pin the team, certificate type and identifier for each executable and disk image. The downloaded installer itself is executable code. Review it before running it. To pin the script too, download it from the tagged release source, for example [v0.2.0](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/v0.2.0/install.sh).
 
 [Apple distribution guide](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution) · [Notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow) · [Developer ID certificates](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)

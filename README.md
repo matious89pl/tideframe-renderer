@@ -2,7 +2,7 @@
 
 Turn editable JSON into motion graphics on an Apple Silicon Mac. A coding agent can write and revise the scene. Tideframe renders PNGs and H.264 MP4s locally with Apple’s graphics and media frameworks.
 
-[**Download for Mac**](https://github.com/matious89pl/tideframe-renderer/releases/latest/download/Tideframe-macos-arm64.dmg) · [Terminal installer](#install-from-terminal) · [Examples](#render-the-full-18-second-demo) · [Benchmarks](docs/benchmarks.md)
+[**Watch the examples**](https://tideframe.strq.dev/#examples) · [Download for Mac](https://github.com/matious89pl/tideframe-renderer/releases/latest/download/Tideframe-macos-arm64.dmg) · [Terminal installer](#install-from-terminal) · [18-second demo](#render-the-full-18-second-demo) · [Benchmarks](docs/benchmarks.md)
 
 **Apple Silicon · macOS 13 or later · MIT.** The signed, notarized download includes the renderer and starter scene. The first clip needs no Rust, Git, Xcode, Python, Node, Chromium or FFmpeg.
 
@@ -30,19 +30,19 @@ Use that same scene. Change the title to “Blue Hour”, turn the orange disc g
 
 ## Install from Terminal
 
-Install and make a clip with one line.
+Install or update the CLI for your user account.
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh)" -- --demo 'Hello Motion'
+curl -fsSL https://tideframe.strq.dev/install.sh | bash
 ```
 
-To install or update just the renderer, run the same command without `-- --demo 'Hello Motion'`.
+To install and make a four-second video in one step, use this command instead.
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh)"
+curl -fsSL https://tideframe.strq.dev/install.sh | bash -s -- --demo 'Hello Motion'
 ```
 
-[Read the installer](install.sh) before running it. It downloads the [GitHub release](https://github.com/matious89pl/tideframe-renderer/releases/latest), checks SHA-256, the Apple Developer ID and Gatekeeper, then installs the verified CLI at `~/.local/bin/tideframe`. It never asks for sudo or changes a shell profile. The installer refuses to overwrite an unrelated file or symlink.
+[Read the installer](https://tideframe.strq.dev/install.sh) before running it. You can compare it with [the source in this repo](install.sh). It downloads the [GitHub release](https://github.com/matious89pl/tideframe-renderer/releases/latest), checks SHA-256, the Apple Developer ID and Gatekeeper, then installs the verified CLI at `~/.local/bin/tideframe`. It never asks for sudo or changes a shell profile. The installer refuses to overwrite an unrelated file or symlink.
 
 ```sh
 tf="$HOME/.local/bin/tideframe"
@@ -53,6 +53,8 @@ tf="$HOME/.local/bin/tideframe"
 The demo prints absolute paths as JSON. For a different destination use `"$tf" demo --output ./clips -- 'Second Take'`. Add `export PATH="$HOME/.local/bin:$PATH"` to your shell if you want to type just `tideframe`. To uninstall, remove `~/.local/bin/tideframe`. Your clips stay in place.
 
 ## Render the full 18-second demo
+
+The [example player](https://tideframe.strq.dev/#examples) includes this film, a travelling wave, a night train and kinetic type. Choose **Scene JSON** for the editable file or **Copy remix prompt** to give a coding agent an edit to try.
 
 ![Tidal Forces, an animated six-scene typography and geometry study rendered by Tideframe](docs/tidal-forces.gif)
 

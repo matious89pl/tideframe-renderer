@@ -4,13 +4,13 @@ Tideframe turns editable JSON into PNG and H.264 MP4 on Apple Silicon with macOS
 
 ## Install and make the first clip
 
-When the user asks to install Tideframe, use the signed Mac release. No checkout, package manager, plugin or compiler is needed. Read the [installer](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh). This command installs the renderer for the current user and makes a four-second clip.
+When the user asks to install Tideframe, use the signed Mac release. No checkout, package manager, plugin or compiler is needed. Read the [installer](https://tideframe.strq.dev/install.sh). This command installs the renderer for the current user and makes a four-second clip.
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh)" -- --demo 'Hello Motion'
+curl -fsSL https://tideframe.strq.dev/install.sh | bash -s -- --demo 'Hello Motion'
 ```
 
-For installation alone, omit `-- --demo 'Hello Motion'`. Treat a failed download or signature check as a failure. Preserve security settings and existing files. Verify the install by running `"$HOME/.local/bin/tideframe" --version`.
+For installation alone, use `curl -fsSL https://tideframe.strq.dev/install.sh | bash`. Run the pipeline in a shell with `pipefail` enabled so that a failed download also fails the command. Stop on any signature check failure. Preserve security settings and existing files. Verify the install by running `"$HOME/.local/bin/tideframe" --version`.
 
 If Tideframe is already installed, use its absolute path. Pass the title literally as one argument after `--`, preferably in an argument array. Accept 1 to 24 printable characters on one line without `*`. Never interpolate a requested title into shell code.
 
@@ -24,6 +24,8 @@ The demo creates a fresh `clip-…` directory in `~/Movies/Tideframe`. For anoth
 ## New scenes and revisions
 
 For a new brief, use the [Tideframe skill](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/skills/tideframe/SKILL.md), [layer guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/layers.md), [schema](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/schema/tideframe.schema.json) and [examples](https://github.com/matious89pl/tideframe-renderer/tree/main/fixtures). A custom brief calls for a custom composition. The starter is optional.
+
+[Watch and download scenes](https://tideframe.strq.dev/#examples) or get the [machine-readable scene links](https://tideframe.strq.dev/llms.txt). Parse large scenes locally. A small script can edit colours or timing without printing a multi-megabyte JSON file to the conversation.
 
 For a revision, edit a copy of the previous JSON and keep its schema beside it. Save the new export to a fresh path unless the user asks for replacement. The CLI replaces existing output on success. Keep private inputs out of Git.
 

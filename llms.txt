@@ -7,16 +7,17 @@
 On an Apple Silicon Mac with macOS 13 or later, the signed installer creates a first clip without a source checkout. Pass a short title as one literal argument. The demo prints paths as JSON.
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh)" -- --demo 'Hello Motion'
+curl -fsSL https://tideframe.strq.dev/install.sh | bash -s -- --demo 'Hello Motion'
 ```
 
-- [Installer](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/install.sh) — verify the Mac release and install to `~/.local/bin/tideframe`
+- [Installer](https://tideframe.strq.dev/install.sh) — verify the Mac release and install to `~/.local/bin/tideframe`
 - [Agent instructions](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/AGENTS.md) — local setup, first clip and checks
 - [Tideframe skill](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/skills/tideframe/SKILL.md) — custom compositions, previews, revisions and batches
 - [README](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/README.md) — prerequisites, copyable prompt and terminal commands
 
 ## Authoring
 
+- [Rendered examples and downloadable scenes](https://tideframe.strq.dev/llms.txt) — use the JSON links for a local edit
 - [Layer guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/layers.md) — coordinates, text, keyframes, media, fades and audio
 - [JSON Schema](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/schema/tideframe.schema.json) — composition fields and types
 - [Square animation](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/fixtures/studio.json) — four seconds with system fonts

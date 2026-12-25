@@ -6,7 +6,7 @@ Tideframe turns editable JSON scenes and trusted Remotion projects into PNG and 
 
 Keep edits in the original React components and props. No scene conversion is needed. **Only inspect trusted projects.** Even inspection executes JavaScript with the user's permissions. Use the project's Node environment and installed dependencies.
 
-Direct input requires Tideframe 0.3.0 or later. The signed v0.2.0 installer supports JSON scenes only. Use the [source build](https://github.com/matious89pl/tideframe-renderer#render-a-remotion-project) and set `tf="$HOME/.cargo/bin/tideframe"` for that installation. Check `"$tf" --help` for `inspect PROJECT`. For an older installation use a compatible build from the [Remotion guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/remotion.md).
+Direct input requires Tideframe 0.3.0 or later. Use `tf="$HOME/.local/bin/tideframe"` for a signed installation. Check `"$tf" --help` for `inspect PROJECT`. For an older installation use a compatible build from the [Remotion guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/remotion.md).
 
 Set `project` to the folder or the file that calls `registerRoot()`. Pick `id` from the inspection report's `compositions` and choose a fresh output directory `out` outside the project's assets. If the project takes input props, pass the same `--props` file or JSON object to all three commands.
 

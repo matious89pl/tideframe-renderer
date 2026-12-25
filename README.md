@@ -2,26 +2,20 @@
 
 Render **Remotion projects directly from React** or animate an editable JSON scene on an Apple Silicon Mac. Tideframe uses Apple’s graphics and media frameworks to produce PNG stills and H.264 MP4s locally. You and your coding agent keep working in the original source.
 
-[**Render a Remotion project**](#render-a-remotion-project) · [Watch the examples](https://tideframe.strq.dev/#examples) · [Download for Mac · v0.2.0 JSON](https://github.com/matious89pl/tideframe-renderer/releases/download/v0.2.0/Tideframe-macos-arm64.dmg) · [Terminal installer](#install-from-terminal) · [18-second demo](#render-the-full-18-second-demo) · [Benchmarks](docs/benchmarks.md)
+[**Render a Remotion project**](#render-a-remotion-project) · [Watch the examples](https://tideframe.strq.dev/#examples) · [Download for Mac · v0.3.0](https://github.com/matious89pl/tideframe-renderer/releases/download/v0.3.0/Tideframe-macos-arm64.dmg) · [Terminal installer](#install-from-terminal) · [18-second demo](#render-the-full-18-second-demo) · [Benchmarks](docs/benchmarks.md)
 
-**Apple Silicon · macOS 13 or later · MIT.** The signed v0.2.0 download runs the standalone JSON demo. Direct Remotion input is available in the v0.3.0 source below.
+**Apple Silicon · macOS 13 or later · MIT.** The signed, notarized download includes the renderer and starter scene. The JSON demo runs on its own. Remotion projects use Node and their installed dependencies.
 
 ![Two renders of one editable scene, Hello Motion on the left and the Blue Hour revision on the right](docs/first-edit.gif)
 
 ## Render a Remotion project
 
-Build from source with [Apple command line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) and [stable Rust](https://rustup.rs/). This installs v0.3.0 in Cargo’s bin directory and leaves the signed CLI in `~/.local/bin` untouched.
-
-```sh
-git clone https://github.com/matious89pl/tideframe-renderer.git
-cd tideframe-renderer
-./scripts/cargo install --locked --path . --root "$HOME/.cargo"
-```
+Install or update to v0.3.0 with the [Mac download](https://github.com/matious89pl/tideframe-renderer/releases/download/v0.3.0/Tideframe-macos-arm64.dmg) or the [Terminal installer](#install-from-terminal).
 
 **Only open trusted projects.** Even inspection executes project JavaScript. Use the project’s normal Node environment with its dependencies installed. Start with a folder or the entry file that calls `registerRoot()`.
 
 ```sh
-tf="$HOME/.cargo/bin/tideframe"
+tf="$HOME/.local/bin/tideframe"
 project=/path/to/my-remotion-project
 "$tf" inspect "$project" --json
 ```
@@ -72,7 +66,7 @@ Use that same scene. Change the title to “Blue Hour”, turn the orange disc g
 
 ## Install from Terminal
 
-Install or update the signed v0.2.0 CLI for JSON scenes. For React, follow the [source instructions](#render-a-remotion-project). Review the script first and enable `pipefail` in your shell so a failed download stops the pipeline.
+Install or update the signed v0.3.0 CLI for your user account. Review the script first and enable `pipefail` in your shell so a failed download stops the pipeline.
 
 ```sh
 curl -fsSL https://tideframe.strq.dev/install.sh | bash

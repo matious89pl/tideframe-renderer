@@ -14,7 +14,7 @@ tf="$HOME/.local/bin/tideframe"
 "$tf" --help
 ```
 
-Look for `inspect PROJECT`. The signed v0.2.0 download accepts JSON scenes only. Follow the [source installation](../README.md#render-a-remotion-project) and use `tf="$HOME/.cargo/bin/tideframe"` for that build.
+Look for `inspect PROJECT`. Upgrade any older JSON-only installation with the [signed v0.3.0 installer](../README.md#install-from-terminal).
 
 To use this checkout with stable Rust and Apple command line tools, run the following from the repository root. This leaves your installed CLI untouched.
 

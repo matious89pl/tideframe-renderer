@@ -6,7 +6,7 @@ original_path=$PATH
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 umask 077
 
-version=0.2.0
+version=0.3.0
 asset=Tideframe-macos-arm64.dmg
 base="https://github.com/matious89pl/tideframe-renderer/releases/download/v$version"
 signer='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "6W25BKKZA5"'

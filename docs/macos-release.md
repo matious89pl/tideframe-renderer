@@ -1,16 +1,18 @@
 # Releasing the Apple Silicon installer
 
-The Finder window and [Terminal installer](../install.sh) use the same signed disk image. Both call the [bundled installation script](../packaging/macos/install-cli.sh) and place a single executable in the user's home directory. The renderer embeds the starter and JSON Schema. Nothing in the app needs a checkout at runtime.
+The Finder window and [Terminal installer](../install.sh) use the same signed disk image. Both call the [bundled installation script](../packaging/macos/install-cli.sh) and place a single executable in the user's home directory. The renderer embeds the starter, JSON Schema and the JavaScript bridge for [trusted Remotion projects](remotion.md). The demo and JSON renderer work on their own. Project input uses the user's Node installation and project dependencies. The disk image does not include Node, Remotion, a browser or FFmpeg.
 
 ## Build a local test image
 
-Use an Apple Silicon Mac, Xcode with command line tools, stable Rust with its documentation component, Python 3.9+ and FFmpeg with ffprobe. Use a clean checkout of the exact commit you will tag. For a new version, update the Cargo package and lockfile, installer plist, installer version check and release URL in `install.sh`. Increment the app's build number. Keep the team and three signing identifiers consistent.
+Use an Apple Silicon Mac, Xcode with command line tools, stable Rust with its documentation component, Python 3.9+, FFmpeg with ffprobe and a [supported Node version](../benchmarks/remotion/package.json) with npm. Use a clean checkout of the exact commit you will tag. For a new version, update the Cargo package and lockfile, installer plist, version check in `packaging/macos/install-cli.sh` and release version in `install.sh`. On the default branch leave the installer pinned to the published version until the new release is live. Use the candidate version on the release commit and run `scripts/test-installer --release` there. Increment the app's build number. Keep the team and three signing identifiers consistent.
 
 ```sh
+(cd benchmarks/remotion && npm ci --no-audit --no-fund && node node_modules/.bin/remotion browser ensure)
 ./scripts/check
 ./scripts/cargo build --locked --release
 ./scripts/cargo test --locked -- --ignored
 ./scripts/smoke
+./scripts/smoke-remotion --browser
 ./scripts/package-macos test
 ./scripts/test-installer
 ```
@@ -36,10 +38,12 @@ After Apple reports **Accepted**, attach the ticket to the same disk image, vali
 ```sh
 ./scripts/package-macos finish
 ./scripts/test-installer --release
-./scripts/smoke --binary "$out/volume/Install Tideframe.app/Contents/Helpers/tideframe"
+cli="$out/volume/Install Tideframe.app/Contents/Helpers/tideframe"
+./scripts/smoke --binary "$cli"
+./scripts/smoke-remotion --browser --binary "$cli"
 ```
 
-The release test exercises the real disk image in temporary home directories. It verifies reinstallation, rendering, literal titles, preservation of existing files and rejection of writable or redirected directories. Also test both buttons on the Finder installer on a separate test account. Test an actual quarantined download before advertising compatibility with a new OS. Building for version 13 alone does not test every supported system.
+The release test exercises the real disk image in temporary home directories. It renders the example TitleCard TSX entry with the installed CLI in native mode. It also verifies reinstallation, the standalone demo, literal titles, preservation of existing files and rejection of writable or redirected directories. Also test both buttons on the Finder installer on a separate test account. Test an actual quarantined download before advertising compatibility with a new OS. Building for version 13 alone does not test every supported system.
 
 ## Publish
 

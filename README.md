@@ -1,12 +1,54 @@
 # Tideframe
 
-Turn editable JSON into motion graphics on an Apple Silicon Mac. A coding agent can write and revise the scene. Tideframe renders PNGs and H.264 MP4s locally with Apple’s graphics and media frameworks.
+Render **Remotion projects directly from React** or animate an editable JSON scene on an Apple Silicon Mac. Tideframe uses Apple’s graphics and media frameworks to produce PNG stills and H.264 MP4s locally. You and your coding agent keep working in the original source.
 
-[**Watch the examples**](https://tideframe.strq.dev/#examples) · [Download for Mac](https://github.com/matious89pl/tideframe-renderer/releases/latest/download/Tideframe-macos-arm64.dmg) · [Terminal installer](#install-from-terminal) · [18-second demo](#render-the-full-18-second-demo) · [Benchmarks](docs/benchmarks.md)
+[**Render a Remotion project**](#render-a-remotion-project) · [Watch the examples](https://tideframe.strq.dev/#examples) · [Download for Mac · v0.2.0 JSON](https://github.com/matious89pl/tideframe-renderer/releases/download/v0.2.0/Tideframe-macos-arm64.dmg) · [Terminal installer](#install-from-terminal) · [18-second demo](#render-the-full-18-second-demo) · [Benchmarks](docs/benchmarks.md)
 
-**Apple Silicon · macOS 13 or later · MIT.** The signed, notarized download includes the renderer and starter scene. The first clip needs no Rust, Git, Xcode, Python, Node, Chromium or FFmpeg.
+**Apple Silicon · macOS 13 or later · MIT.** The signed v0.2.0 download runs the standalone JSON demo. Direct Remotion input is available in the v0.3.0 source below.
 
 ![Two renders of one editable scene, Hello Motion on the left and the Blue Hour revision on the right](docs/first-edit.gif)
+
+## Render a Remotion project
+
+Build from source with [Apple command line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) and [stable Rust](https://rustup.rs/). This installs v0.3.0 in Cargo’s bin directory and leaves the signed CLI in `~/.local/bin` untouched.
+
+```sh
+git clone https://github.com/matious89pl/tideframe-renderer.git
+cd tideframe-renderer
+./scripts/cargo install --locked --path . --root "$HOME/.cargo"
+```
+
+**Only open trusted projects.** Even inspection executes project JavaScript. Use the project’s normal Node environment with its dependencies installed. Start with a folder or the entry file that calls `registerRoot()`.
+
+```sh
+tf="$HOME/.cargo/bin/tideframe"
+project=/path/to/my-remotion-project
+"$tf" inspect "$project" --json
+```
+
+Replace `Main` with an ID from the list. Use a fresh output path for each revision.
+
+```sh
+"$tf" still "$project" 0 build/opening.png --comp Main --engine native
+"$tf" render "$project" build/movie.mp4 --comp Main --engine native
+```
+
+The native engine evaluates supported React components in Node and draws on the Mac without a browser. There’s no intermediate scene file. Use the same `--props` for inspection, stills and video. Check a few frames, particularly text and transitions.
+
+- **Require native rendering** with `--engine native`. Unsupported features stop the export.
+- **Allow fallback** by omitting the engine flag. An unsupported feature can restart the entire export with the project’s Remotion CLI and browser. Check `engine` and any `fallback_reason` in the final report.
+- **Get a browser reference** with `--engine remotion`. Use it to check layout, fonts and effects.
+- **Preserve audio** with local `Audio` or `Html5Audio` in a single native export. FFmpeg mixes the tracks. For silent projects, use `"$tf" batch "$project" build/all --engine native` with a new directory.
+
+Try the [six-second TSX example](docs/remotion.md#example-with-no-scene-file) with an animated SVG wave, a spring and a title prop. See the [Remotion guide](docs/remotion.md) for input props, supported CSS, local media and limits.
+
+[![Overtone, a still rendered from the editable React title card](docs/title.webp)](benchmarks/remotion/title.tsx)
+
+**For your coding agent** in a trusted project on your Mac.
+
+```text
+Read https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/AGENTS.md. Inspect this trusted Remotion project with Tideframe 0.3.0 or later. Keep the original React components and props. Preview key frames and export a new MP4 with --engine native. Verify the engine, frame count and audio. If it needs a browser, explain which feature requires it.
+```
 
 ## Make your first clip with a coding agent
 
@@ -30,7 +72,7 @@ Use that same scene. Change the title to “Blue Hour”, turn the orange disc g
 
 ## Install from Terminal
 
-Install or update the CLI for your user account.
+Install or update the signed v0.2.0 CLI for JSON scenes. For React, follow the [source instructions](#render-a-remotion-project). Review the script first and enable `pipefail` in your shell so a failed download stops the pipeline.
 
 ```sh
 curl -fsSL https://tideframe.strq.dev/install.sh | bash
@@ -77,11 +119,11 @@ This renders the 18-second film above at 1280×720 and 30 fps. The README previe
 
 ## How fast is it?
 
-On one 10-core Apple M4, Tideframe exported the film above in **1.46 seconds** with VideoToolbox. Remotion 4.0.548 took **9.18 seconds** to render the same scene data with four tabs and x264. With both workflows set to x264 at CRF 16 and the medium preset, Tideframe took **1.96 seconds**. These are medians of five warm exports, including startup and writing the file.
+On a 10-core Apple M4, both CLIs rendered the **same [Cinema JSX entry](benchmarks/remotion/index.jsx)**. Tideframe 0.3.0 took **1.90 s** and Remotion 4.0.548 took **8.98 s** with matched x264 settings, a **4.72× speedup**. Tideframe’s default VideoToolbox export took **1.42 s** and produced a **1.18 MB** MP4. Remotion’s file was **1.36 MB**.
 
-![Median export times and MP4 sizes for the 18-second Tidal Forces benchmark](docs/benchmark.svg)
+![Median times and MP4 sizes for the same React entry, measured from launch to finished file](docs/benchmark.svg)
 
-The default hardware settings produce the largest file here. For a similar file size, try `--bitrate 600000` on this fixture. For the closest visual match to the reference, use `--encoder x264`. The [benchmark report](docs/benchmarks.md) includes the raw measurements, fresh-start results, and image comparisons across all 540 frames.
+These are medians of five warm exports of one silent, 18-second motion study. Each command starts a fresh process. Ratios use the original timings. The [benchmark report](docs/benchmarks.md) includes first runs, comparisons across all 540 frames, smaller files with `--quality 55`, the separate JSON workflow and the exact reproduction commands.
 
 ## Make a composition
 
@@ -127,15 +169,15 @@ The following examples use the [fixtures](fixtures) in a source checkout. Set `t
 | Use software H.264 | `"$tf" render fixtures/cinema.json build/software.mp4 --encoder x264` |
 
 - The default asset root is `assets/` under your current directory. System fonts work without any files. Local font faces are loaded without system registration.
-- H.264 uses even dimensions and VideoToolbox hardware acceleration. `--bitrate` sets the target in bits per second. It defaults to 8,000,000.
+- In v0.3.0, VideoToolbox defaults to quality 60 and requires even dimensions. Try `--quality 55` for a smaller file, or use `--bitrate 8000000` for the previous 8 Mbps target. Set one rate control at a time.
 - Audio and software H.264 need FFmpeg on PATH. The software encoder uses libx264 at CRF 16 with the medium preset. The native batch path supports shared tails without FFmpeg. To skip reuse, pass `--no-reuse` immediately after the output directory.
 - Exports print JSON to stdout and errors to stderr. A successful export replaces an existing output at the same path. Each movie is installed atomically. Use a new path to keep earlier versions.
 
 ## Scope
 
-Tideframe reads its own structured scene format. It does not execute React components, JavaScript expressions or CSS. It currently targets SDR video on macOS, with integer frame rates, one optional soundtrack and no built-in editor. Pick the font files and source dimensions explicitly for repeatable results across machines. System fonts and hardware encoders can vary by OS and chip.
+Tideframe targets SDR video with integer frame rates on the native path. JSON scenes use the built-in renderer alone. The [React adapter](src/remotion) uses the project’s installed Remotion 4, React, React DOM and esbuild. It implements a subset of browser layout and CSS. Fonts, antialiasing and hardware compression can vary. Choose the browser engine when the original browser layout is essential.
 
-The optional [Remotion reference](benchmarks/remotion) uses the same scene data for measurement. Only this benchmark needs Node and a browser. Its dependencies have their own licences.
+Tideframe’s MIT licence covers this project. Remotion, other dependencies, fonts and media have their own licences. Check the terms for your use.
 
 ## Feedback
 
@@ -154,7 +196,7 @@ This source-only route keeps the CLI and clips in `build/`. To install into Carg
 
 ## Development
 
-See [Mac packaging and verification](docs/macos-release.md) for the signed release process.
+See [Mac packaging and verification](docs/macos-release.md) for the signed release process. Rust callers upgrading from v0.2.0 should update `movie::Options` literals. The `bitrate` field is now optional and there is a new `quality` field for VideoToolbox.
 
 ```sh
 ./scripts/check
@@ -163,7 +205,15 @@ See [Mac packaging and verification](docs/macos-release.md) for the signed relea
 ./scripts/smoke
 ```
 
-The first command checks formatting, Clippy, tests and fixture inspection. The last two also require VideoToolbox and ffprobe. The smoke test needs FFmpeg with libx264. It generates short local inputs, checks decoded frames and packet timestamps, and tests audio, shared batch segments and failure recovery.
+For the React integration tests, install the example dependencies before running `./scripts/check`. The browser smoke test also checks automatic fallback, local audio, native batches and file safety.
+
+```sh
+(cd benchmarks/remotion && npm ci --no-audit --no-fund && node node_modules/.bin/remotion browser ensure)
+./scripts/check
+./scripts/smoke-remotion --browser
+```
+
+`./scripts/check` checks formatting, Clippy, tests and fixture inspection. The hardware test requires VideoToolbox. The smoke tests need ffprobe and FFmpeg with libx264. It generates short local inputs, checks decoded frames and packet timestamps, and tests audio, shared batch segments and failure recovery.
 
 Rust handles scheduling, validation, easing and layout. The [native bridge](native) uses Core Text and Core Graphics for drawing, AVFoundation for local video input and MP4 writing, and VideoToolbox for compression. [Renderer::draw](src/render/shared.rs) returns the selected frame as borrowed, top-down BGRA pixels. The CLI streams frames directly to the encoder without a directory of intermediate stills.
 

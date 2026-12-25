@@ -2,42 +2,99 @@
   "round": 1,
   "reference": "remotion-video",
   "comparisons": {
-    "tideframe-video": {
-      "frames": 540,
-      "fps": 30,
-      "mean_rgb_ssim": 0.9917901833333334,
-      "min_rgb_ssim": 0.980779,
-      "worst_frame": 358,
-      "scene_mean_rgb_ssim": [
-        0.9856197666666666,
-        0.9949308222222222,
-        0.9976899666666666,
-        0.9837778444444445,
-        0.9933607444444444,
-        0.9953619555555555
-      ],
-      "sha256": {
-        "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
-        "candidate": "60e16defdb7f75a737ee718970e3ca838ce2c08cf252ab4a4bae6cd2047765e6"
-      }
-    },
     "tideframe-compact-video": {
       "frames": 540,
       "fps": 30,
-      "mean_rgb_ssim": 0.987249037037037,
-      "min_rgb_ssim": 0.965704,
+      "mean_rgb_ssim": 0.984572162962963,
+      "min_rgb_ssim": 0.968282,
       "worst_frame": 355,
       "scene_mean_rgb_ssim": [
-        0.9792095333333334,
-        0.9901631555555556,
-        0.9968012888888889,
-        0.9749131888888889,
-        0.9889786666666667,
-        0.9934283888888888
+        0.9792437,
+        0.9858523,
+        0.9941627666666667,
+        0.973223,
+        0.9881811222222222,
+        0.9867700888888888
       ],
       "sha256": {
         "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
-        "candidate": "284fb567bb5a7f853a52cd7d2d43b931409362117b1f3356aae05e8394dece9c"
+        "candidate": "5c19cd1e55742a06ade151e1d3bdd6a4e22fcf9d4d750c01cf1ce902768fcf32"
+      }
+    },
+    "tideframe-react-compact-video": {
+      "frames": 540,
+      "fps": 30,
+      "mean_rgb_ssim": 0.984572162962963,
+      "min_rgb_ssim": 0.968282,
+      "worst_frame": 355,
+      "scene_mean_rgb_ssim": [
+        0.9792437,
+        0.9858523,
+        0.9941627666666667,
+        0.973223,
+        0.9881811222222222,
+        0.9867700888888888
+      ],
+      "sha256": {
+        "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
+        "candidate": "25966d4ace7e3916502d0195cbefe46782bdba37d1f7b3a7532f02d33c7e1a6d"
+      }
+    },
+    "tideframe-react-video": {
+      "frames": 540,
+      "fps": 30,
+      "mean_rgb_ssim": 0.9859674851851852,
+      "min_rgb_ssim": 0.97133,
+      "worst_frame": 355,
+      "scene_mean_rgb_ssim": [
+        0.9795055333333333,
+        0.9899860777777778,
+        0.9947308333333333,
+        0.9753337222222223,
+        0.9886595555555555,
+        0.9875891888888889
+      ],
+      "sha256": {
+        "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
+        "candidate": "ccb0c98cf2d6d41c3f749366133e5b6e6b1671f87a45a0d65c854d988b1ff9b3"
+      }
+    },
+    "tideframe-react-x264-video": {
+      "frames": 540,
+      "fps": 30,
+      "mean_rgb_ssim": 0.9957509944444445,
+      "min_rgb_ssim": 0.990479,
+      "worst_frame": 10,
+      "scene_mean_rgb_ssim": [
+        0.9944676888888889,
+        0.9955981,
+        0.998288,
+        0.9942055555555556,
+        0.9963403555555556,
+        0.9956062666666666
+      ],
+      "sha256": {
+        "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
+        "candidate": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+      }
+    },
+    "tideframe-video": {
+      "frames": 540,
+      "fps": 30,
+      "mean_rgb_ssim": 0.9859674851851852,
+      "min_rgb_ssim": 0.97133,
+      "worst_frame": 355,
+      "scene_mean_rgb_ssim": [
+        0.9795055333333333,
+        0.9899860777777778,
+        0.9947308333333333,
+        0.9753337222222223,
+        0.9886595555555555,
+        0.9875891888888889
+      ],
+      "sha256": {
+        "reference": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d",
+        "candidate": "0ee7957611bd5c418f040aec5b3edb4a05f253afc6aeccfed7402734684377de"
       }
     },
     "tideframe-x264-video": {

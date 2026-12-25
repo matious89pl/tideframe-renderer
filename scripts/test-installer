@@ -3,8 +3,10 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import plistlib
+import re
 import subprocess
 import tempfile
 
@@ -26,6 +28,21 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def check_project(binary, home, work):
+    # The installed executable must find the embedded bridge away from the checkout.
+    entry = ROOT / "benchmarks/remotion/title.tsx"
+    png = work / "Title Card.png"
+    result = subprocess.run(
+        [binary, "still", entry, "52", png, "--comp", "TitleCard", "--engine", "native", "--size", "640x360"],
+        cwd=work, env={"HOME": str(home), "PATH": os.environ["PATH"]},
+        capture_output=True, text=True, timeout=60,
+    )
+    check(result.returncode == 0, result.stderr)
+    report = json.loads(result.stdout)
+    check(report["engine"] == "native" and report["frame"] == 52, "Unexpected TSX result")
+    check(png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), "Missing TitleCard PNG")
+
+
 def test(work, release):
     home = work / "Test Home"
     home.mkdir()
@@ -40,8 +57,13 @@ curl() {
     cp "$fixture/${dest##*/}" "$dest"
 }
 '''
+    # During development the public installer can still pin the previous release.
+    # A distribution test must always exercise the exact candidate version.
+    pin, = re.findall(r"^version=(\d+\.\d+\.\d+)$", SCRIPT, re.MULTILINE)
+    if release:
+        check(pin == VERSION, "Update install.sh to the signed release version before testing")
     env = {"HOME": str(home), "PATH": PATH, "fixture": str(work),
-           "fixture_base": f"https://github.com/matious89pl/tideframe-renderer/releases/download/v{VERSION}"}
+           "fixture_base": f"https://github.com/matious89pl/tideframe-renderer/releases/download/v{pin}"}
 
     def run(*args, error=None, script=SCRIPT):
         result = subprocess.run(["/bin/bash", "-c", transport + script, "--", *args], env=env,
@@ -78,6 +100,7 @@ curl() {
     use(SIGNED)
     check(not run().stdout and binary.is_file() and not (home / "Movies").exists(), "Install-only failed")
     installed = digest(binary)
+    check_project(binary, home, work)
     title = "-- $(touch BAD) $HOME"
     result = run("--demo", title)
     check("already installed" in result.stderr and not (work / "BAD").exists(), "Reinstall failed")
@@ -111,7 +134,7 @@ curl() {
     binary.parent.symlink_to(clip, target_is_directory=True)
     run(error="symbolic link")
     check(not (clip / "tideframe").exists(), "Installer followed a directory symlink")
-    print("Passed signed install, reinstall, demo, shell quoting, file preservation and permissions checks.")
+    print("Passed signed install, native TSX still, reinstall, demo, shell quoting, file preservation and permissions checks.")
 
 
 if __name__ == "__main__":

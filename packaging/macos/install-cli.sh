@@ -43,7 +43,7 @@ cp "$source_cli" "$stage/tideframe"
 chmod 755 "$stage/tideframe"
 verify_cli "$stage/tideframe" || fail 'The copied renderer failed its signature check.'
 version=$("$stage/tideframe" --version) || fail 'The renderer could not run on this Mac.'
-[[ $version == "tideframe 0.2.0" ]] || fail "Unexpected renderer version ($version)."
+[[ $version == "tideframe 0.3.0" ]] || fail "Unexpected renderer version ($version)."
 if [[ -x $target ]] && cmp -s "$target" "$stage/tideframe"; then
     printf '%s is already installed at %s\n' "$version" "$target"
 else

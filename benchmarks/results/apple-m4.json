@@ -1,5 +1,5 @@
 {
-  "commit": "60a8b78d012163e9aae756dc56a261d0254fdd22",
+  "commit": "d6ff8d857520b99118cbd07d49a7a93e6df1927b",
   "dirty": false,
   "macos": "27.3",
   "arch": "arm64",
@@ -9,36 +9,54 @@
   "memory_bytes": 34359738368,
   "versions": {
     "python": "3.15.2",
-    "tideframe": "0.1.0",
+    "tideframe": "0.3.0",
     "ffprobe": "8.1.1",
     "ffmpeg": "8.1.1",
     "node": "v22.23.4",
-    "browser": "158.0.8127.2",
     "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "@remotion/transitions": "4.0.548",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.548"
+    "remotion": "4.0.548",
+    "browser": "158.0.8127.2"
   },
   "sizes": {
-    "binary_bytes": 790848,
-    "binary_disk_bytes": 794624,
-    "node_modules_disk_bytes": 730599424,
-    "browser_subtree_disk_bytes": 481468416,
-    "node_disk_bytes": 69632
+    "binary_bytes": 1447120,
+    "binary_disk_bytes": 1449984,
+    "node_modules_disk_bytes": 741806080,
+    "node_disk_bytes": 69632,
+    "browser_subtree_disk_bytes": 481468416
   },
   "video_settings": {
     "tideframe-video": {
       "encoder": "videotoolbox",
-      "bitrate": 8000000
+      "quality": 0.6
     },
     "tideframe-compact-video": {
       "encoder": "videotoolbox",
-      "bitrate": 600000
+      "quality": 0.55
     },
     "tideframe-x264-video": {
       "encoder": "libx264",
       "preset": "medium",
       "crf": 16
+    },
+    "tideframe-react-video": {
+      "encoder": "videotoolbox",
+      "engine": "native",
+      "quality": 0.6
+    },
+    "tideframe-react-compact-video": {
+      "encoder": "videotoolbox",
+      "quality": 0.55,
+      "engine": "native"
+    },
+    "tideframe-react-x264-video": {
+      "encoder": "libx264",
+      "preset": "medium",
+      "crf": 16,
+      "engine": "native"
     },
     "remotion-video": {
       "encoder": "libx264",
@@ -49,12 +67,13 @@
   },
   "sha256": {
     "fixture": "11295ec8a869368cfef2757709ee3394a830132ed9dd02c8a95cd31b69709f23",
-    "binary": "26b463ed1c04e6361770c9da51f85a2cf9fd5507ef2c052855642c5d4c0359bd",
-    "harness": "f547213f4db9ef93a194faacdae615b879b66abfa0fb87b1a6b88b6138827cb3",
+    "binary": "bfd0b4851122d45af61e8c5877246c3ee9464de8c50c320942673c0fd40c14c8",
+    "harness": "69c1bc023f62f5cfc1dc1aed666504864fda6e4f9fe915de940178cf72220437",
     "remotion_source": "ac47694a4c716a235a729ff27d1771d1b954880d3cc3e43096f1def0ee388a66",
-    "lock": "bb3140a477881cbb38eb5b830b75df37e350c1ed8ef841a8c8dd83cf394eb858"
+    "lock": "f31934249e0324c80ff3c4c993e4f7da8ee7f69f9ebf9b5e0849c61d4030e7f9"
   },
   "warm_rounds": 5,
+  "video_only": false,
   "still_frame": 45,
   "video_size": "1280x720",
   "fps": 30,
@@ -71,174 +90,140 @@
   "pixel_format": "yuv420p",
   "runs": [
     {
-      "workflow": "tideframe-still-1280x720",
-      "round": 0,
-      "load_before": [
-        7.078125,
-        9.37548828125,
-        23.3955078125
-      ],
-      "wall_ms": 24.883875,
-      "max_rss_bytes": 24182784,
-      "metrics": {},
-      "output_bytes": 55056,
-      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
-    },
-    {
-      "workflow": "remotion-still-1280x720",
-      "round": 0,
-      "load_before": [
-        7.078125,
-        9.37548828125,
-        23.3955078125
-      ],
-      "wall_ms": 7117.162792,
-      "max_rss_bytes": 1359839232,
-      "metrics": {},
-      "output_bytes": 51172,
-      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
-    },
-    {
-      "workflow": "tideframe-still-1920x1080",
-      "round": 0,
-      "load_before": [
-        9.15380859375,
-        9.767578125,
-        23.45166015625
-      ],
-      "wall_ms": 27.168416,
-      "max_rss_bytes": 33767424,
-      "metrics": {},
-      "output_bytes": 95068,
-      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
-    },
-    {
-      "workflow": "remotion-still-1920x1080",
-      "round": 0,
-      "load_before": [
-        9.15380859375,
-        9.767578125,
-        23.45166015625
-      ],
-      "wall_ms": 1966.41825,
-      "max_rss_bytes": 659046400,
-      "metrics": {},
-      "output_bytes": 89335,
-      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
-    },
-    {
-      "workflow": "tideframe-still-3840x2160",
-      "round": 0,
-      "load_before": [
-        9.06103515625,
-        9.73779296875,
-        23.36083984375
-      ],
-      "wall_ms": 62.632,
-      "max_rss_bytes": 84393984,
-      "metrics": {},
-      "output_bytes": 263586,
-      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
-    },
-    {
-      "workflow": "remotion-still-3840x2160",
-      "round": 0,
-      "load_before": [
-        9.06103515625,
-        9.73779296875,
-        23.36083984375
-      ],
-      "wall_ms": 1895.819708,
-      "max_rss_bytes": 660733952,
-      "metrics": {},
-      "output_bytes": 238950,
-      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
-    },
-    {
-      "workflow": "tideframe-profile",
-      "round": 0,
-      "load_before": [
-        9.06103515625,
-        9.73779296875,
-        23.36083984375
-      ],
-      "wall_ms": 322.071,
-      "max_rss_bytes": 39600128,
-      "metrics": {
-        "draw_ms": 311.686083,
-        "draw_fps": 1732.5123881132672,
-        "scene_draw_ms": [
-          43.450244999999995,
-          101.299297,
-          26.732457,
-          42.340167,
-          67.215748,
-          30.648169
-        ]
-      }
-    },
-    {
       "workflow": "tideframe-video",
       "round": 0,
       "load_before": [
-        9.06103515625,
-        9.73779296875,
-        23.36083984375
+        13.88232421875,
+        14.28857421875,
+        12.2451171875
       ],
-      "wall_ms": 1407.825167,
-      "max_rss_bytes": 74596352,
+      "wall_ms": 1327.349916,
+      "max_rss_bytes": 71663616,
       "metrics": {
-        "draw_ms": 369.85041,
-        "submit_ms": 935.554037,
-        "encode_ms": 1011.6066102981567,
-        "mux_ms": 10.339505076408386,
-        "copy_ms": 67.16950047016144,
-        "drain_ms": 790.3022832870483,
-        "setup_ms": 2.521167,
-        "wall_ms": 1396.817709
+        "draw_ms": 379.673833,
+        "submit_ms": 807.77383,
+        "encode_ms": 914.5112892389297,
+        "mux_ms": 14.634424209594727,
+        "copy_ms": 125.34157395362854,
+        "drain_ms": 628.7227029800415,
+        "setup_ms": 3.04925,
+        "wall_ms": 1314.714792,
+        "quality": 0.6
       },
-      "output_bytes": 7192189,
-      "sha256": "f91e0ae5a26cd775a2153820f3ce39f77c1d319004576a9c44c806fcdcc1b4c9"
+      "output_bytes": 1180993,
+      "sha256": "cdff8cb895954c0736d338f58098e3eb93adf8a8b303cb5feb799689cafdd119"
     },
     {
       "workflow": "tideframe-compact-video",
       "round": 0,
       "load_before": [
-        8.8955078125,
-        9.69189453125,
-        23.2646484375
+        13.4111328125,
+        14.18408203125,
+        12.22021484375
       ],
-      "wall_ms": 1393.013917,
-      "max_rss_bytes": 70860800,
+      "wall_ms": 1255.862541,
+      "max_rss_bytes": 71041024,
       "metrics": {
-        "draw_ms": 332.55663000000004,
-        "submit_ms": 966.363961,
-        "encode_ms": 1037.8068326711655,
-        "mux_ms": 6.842158675193787,
-        "copy_ms": 65.17108583450317,
-        "drain_ms": 828.9352880716324,
-        "setup_ms": 3.006833,
-        "wall_ms": 1382.388792
+        "draw_ms": 388.594916,
+        "submit_ms": 768.7234109999999,
+        "encode_ms": 843.9209270477295,
+        "mux_ms": 8.312289118766785,
+        "copy_ms": 121.62366712093353,
+        "drain_ms": 605.2497971057892,
+        "setup_ms": 2.7749580000000003,
+        "wall_ms": 1245.4711249999998,
+        "quality": 0.55
       },
-      "output_bytes": 1345771,
-      "sha256": "7fd044b3b1f176663341654bbf35a0ca7ae19404edadbf5cc09af781fe6c5e6b"
+      "output_bytes": 1044537,
+      "sha256": "8a2c3136095424c6fb86e6bc30651e047428f837226f7a2632afb81a0d54aceb"
     },
     {
       "workflow": "tideframe-x264-video",
       "round": 0,
       "load_before": [
-        8.8955078125,
-        9.69189453125,
-        23.2646484375
+        13.4111328125,
+        14.18408203125,
+        12.22021484375
       ],
-      "wall_ms": 1351.076667,
-      "max_rss_bytes": 428228608,
+      "wall_ms": 1568.475458,
+      "max_rss_bytes": 429146112,
       "metrics": {
-        "draw_ms": 549.036699,
-        "submit_ms": 746.7091340000001,
-        "encode_ms": 790.2353840000001,
-        "setup_ms": 2.752416,
-        "wall_ms": 1342.5562499999999
+        "draw_ms": 525.640255,
+        "submit_ms": 950.768445,
+        "encode_ms": 1028.016154,
+        "setup_ms": 3.337083,
+        "wall_ms": 1557.9943329999999
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "tideframe-react-video",
+      "round": 0,
+      "load_before": [
+        13.4111328125,
+        14.18408203125,
+        12.22021484375
+      ],
+      "wall_ms": 1607.735375,
+      "max_rss_bytes": 81002496,
+      "metrics": {
+        "input_ms": 3.4889159999999997,
+        "draw_ms": 405.51721299999997,
+        "submit_ms": 745.298217,
+        "encode_ms": 824.7038415670395,
+        "mux_ms": 9.45654809474945,
+        "copy_ms": 91.95582902431488,
+        "drain_ms": 613.4935736656189,
+        "setup_ms": 418.776292,
+        "wall_ms": 1595.2313330000002,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "31aef485e04c7efb2f70f50b2177235a92d69e5f1babeb2612ae1c5f4a8e77dc"
+    },
+    {
+      "workflow": "tideframe-react-compact-video",
+      "round": 0,
+      "load_before": [
+        12.6572265625,
+        14.0146484375,
+        12.171875
+      ],
+      "wall_ms": 1395.881709,
+      "max_rss_bytes": 81182720,
+      "metrics": {
+        "input_ms": 4.000958,
+        "draw_ms": 453.562172,
+        "submit_ms": 707.855952,
+        "encode_ms": 791.1823691129684,
+        "mux_ms": 10.876950860023499,
+        "copy_ms": 97.14684104919434,
+        "drain_ms": 565.6998755931854,
+        "setup_ms": 199.244833,
+        "wall_ms": 1386.533917,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "29d99b9332d1e6dec0a451efd625f503ce6c7c8e124c6edb5b11a5fa18375a4a"
+    },
+    {
+      "workflow": "tideframe-react-x264-video",
+      "round": 0,
+      "load_before": [
+        12.6572265625,
+        14.0146484375,
+        12.171875
+      ],
+      "wall_ms": 2027.707,
+      "max_rss_bytes": 435699712,
+      "metrics": {
+        "input_ms": 22.613227,
+        "draw_ms": 710.0118229999999,
+        "submit_ms": 1108.1116149999998,
+        "encode_ms": 1166.01574,
+        "setup_ms": 119.731291,
+        "wall_ms": 2019.6571250000002
       },
       "output_bytes": 1446243,
       "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
@@ -247,185 +232,206 @@
       "workflow": "remotion-video",
       "round": 0,
       "load_before": [
-        8.8955078125,
-        9.69189453125,
-        23.2646484375
+        12.5244140625,
+        13.96435546875,
+        12.16455078125
       ],
-      "wall_ms": 8302.0295,
-      "max_rss_bytes": 665501696,
+      "wall_ms": 15307.245584,
+      "max_rss_bytes": 1341571072,
       "metrics": {},
       "output_bytes": 1359970,
       "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
     },
     {
-      "workflow": "remotion-still-1920x1080",
-      "round": 1,
+      "workflow": "tideframe-still-1280x720",
+      "round": 0,
       "load_before": [
-        9.08447265625,
-        9.70263671875,
-        23.10888671875
+        14.31689453125,
+        14.2783203125,
+        12.30712890625
       ],
-      "wall_ms": 1895.835291,
-      "max_rss_bytes": 657227776,
+      "wall_ms": 47.696917,
+      "max_rss_bytes": 24510464,
       "metrics": {},
-      "output_bytes": 89335,
-      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "tideframe-react-still-1280x720",
+      "round": 0,
+      "load_before": [
+        14.31689453125,
+        14.2783203125,
+        12.30712890625
+      ],
+      "wall_ms": 198.386125,
+      "max_rss_bytes": 59801600,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "remotion-still-1280x720",
+      "round": 0,
+      "load_before": [
+        14.31689453125,
+        14.2783203125,
+        12.30712890625
+      ],
+      "wall_ms": 2274.15475,
+      "max_rss_bytes": 656490496,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
     },
     {
       "workflow": "tideframe-still-1920x1080",
-      "round": 1,
+      "round": 0,
       "load_before": [
-        9.08447265625,
-        9.70263671875,
-        23.10888671875
+        14.31689453125,
+        14.2783203125,
+        12.30712890625
       ],
-      "wall_ms": 29.912959,
-      "max_rss_bytes": 33685504,
+      "wall_ms": 32.533167,
+      "max_rss_bytes": 33914880,
       "metrics": {},
       "output_bytes": 95068,
       "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
     },
     {
-      "workflow": "remotion-still-3840x2160",
-      "round": 1,
+      "workflow": "tideframe-react-still-1920x1080",
+      "round": 0,
       "load_before": [
-        9.08447265625,
-        9.70263671875,
-        23.10888671875
+        14.31689453125,
+        14.2783203125,
+        12.30712890625
       ],
-      "wall_ms": 2014.028792,
-      "max_rss_bytes": 657063936,
+      "wall_ms": 174.886,
+      "max_rss_bytes": 60162048,
       "metrics": {},
-      "output_bytes": 238950,
-      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 0,
+      "load_before": [
+        14.31689453125,
+        14.2783203125,
+        12.30712890625
+      ],
+      "wall_ms": 2345.021958,
+      "max_rss_bytes": 658341888,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
     },
     {
       "workflow": "tideframe-still-3840x2160",
-      "round": 1,
+      "round": 0,
       "load_before": [
-        8.99755859375,
-        9.67431640625,
-        23.02001953125
+        13.89111328125,
+        14.1904296875,
+        12.28759765625
       ],
-      "wall_ms": 60.599625,
-      "max_rss_bytes": 84410368,
+      "wall_ms": 67.793292,
+      "max_rss_bytes": 84639744,
       "metrics": {},
       "output_bytes": 263586,
       "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
     },
     {
-      "workflow": "tideframe-profile",
-      "round": 1,
+      "workflow": "tideframe-react-still-3840x2160",
+      "round": 0,
       "load_before": [
-        8.99755859375,
-        9.67431640625,
-        23.02001953125
+        13.89111328125,
+        14.1904296875,
+        12.28759765625
       ],
-      "wall_ms": 329.893417,
-      "max_rss_bytes": 39698432,
+      "wall_ms": 193.698667,
+      "max_rss_bytes": 83148800,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 0,
+      "load_before": [
+        13.89111328125,
+        14.1904296875,
+        12.28759765625
+      ],
+      "wall_ms": 1969.429042,
+      "max_rss_bytes": 659718144,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 0,
+      "load_before": [
+        13.89111328125,
+        14.1904296875,
+        12.28759765625
+      ],
+      "wall_ms": 310.495458,
+      "max_rss_bytes": 39944192,
       "metrics": {
-        "draw_ms": 318.99773999999996,
-        "draw_fps": 1692.8019615436776,
+        "draw_ms": 298.302064,
+        "draw_fps": 1810.2456039325295,
         "scene_draw_ms": [
-          43.411999,
-          104.540622,
-          28.319326,
-          43.431205,
-          67.83921,
-          31.455378
+          41.4195,
+          102.201964,
+          22.223295,
+          39.483923,
+          65.943956,
+          27.029425999999997
         ]
       }
     },
     {
-      "workflow": "tideframe-compact-video",
-      "round": 1,
+      "workflow": "tideframe-react-profile",
+      "round": 0,
       "load_before": [
-        8.99755859375,
-        9.67431640625,
-        23.02001953125
+        13.89111328125,
+        14.1904296875,
+        12.28759765625
       ],
-      "wall_ms": 1419.837417,
-      "max_rss_bytes": 70860800,
+      "wall_ms": 734.259166,
+      "max_rss_bytes": 80871424,
       "metrics": {
-        "draw_ms": 356.152909,
-        "submit_ms": 957.745621,
-        "encode_ms": 1040.5049103498459,
-        "mux_ms": 7.060548305511475,
-        "copy_ms": 74.16144692897797,
-        "drain_ms": 805.8336666822433,
-        "setup_ms": 3.018709,
-        "wall_ms": 1408.9804589999999
-      },
-      "output_bytes": 1345771,
-      "sha256": "284fb567bb5a7f853a52cd7d2d43b931409362117b1f3356aae05e8394dece9c"
+        "setup_ms": 131.13475,
+        "input_ms": 40.923675,
+        "draw_ms": 550.4701600000001,
+        "wall_ms": 725.559959
+      }
     },
     {
-      "workflow": "tideframe-x264-video",
+      "workflow": "tideframe-react-still-1280x720",
       "round": 1,
       "load_before": [
-        8.99755859375,
-        9.67431640625,
-        23.02001953125
+        13.6591796875,
+        14.13720703125,
+        12.27978515625
       ],
-      "wall_ms": 1471.874333,
-      "max_rss_bytes": 436502528,
-      "metrics": {
-        "draw_ms": 515.680131,
-        "submit_ms": 887.116223,
-        "encode_ms": 944.32739,
-        "setup_ms": 2.746625,
-        "wall_ms": 1463.3295
-      },
-      "output_bytes": 1446243,
-      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
-    },
-    {
-      "workflow": "remotion-video",
-      "round": 1,
-      "load_before": [
-        9.39794921875,
-        9.74609375,
-        22.966796875
-      ],
-      "wall_ms": 8104.034333,
-      "max_rss_bytes": 671268864,
+      "wall_ms": 225.112042,
+      "max_rss_bytes": 60162048,
       "metrics": {},
-      "output_bytes": 1359970,
-      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
-    },
-    {
-      "workflow": "tideframe-video",
-      "round": 1,
-      "load_before": [
-        9.44580078125,
-        9.75,
-        22.890625
-      ],
-      "wall_ms": 1439.043917,
-      "max_rss_bytes": 74874880,
-      "metrics": {
-        "draw_ms": 386.535934,
-        "submit_ms": 930.207956,
-        "encode_ms": 1002.5003697872162,
-        "mux_ms": 33.469407081604004,
-        "copy_ms": 80.63425171375275,
-        "drain_ms": 758.1749925613403,
-        "setup_ms": 2.744041,
-        "wall_ms": 1427.804875
-      },
-      "output_bytes": 7192189,
-      "sha256": "60e16defdb7f75a737ee718970e3ca838ce2c08cf252ab4a4bae6cd2047765e6"
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
     },
     {
       "workflow": "remotion-still-1280x720",
       "round": 1,
       "load_before": [
-        8.92919921875,
-        9.6376953125,
-        22.77392578125
+        13.6591796875,
+        14.13720703125,
+        12.27978515625
       ],
-      "wall_ms": 1932.998209,
-      "max_rss_bytes": 657096704,
+      "wall_ms": 2552.005,
+      "max_rss_bytes": 659259392,
       "metrics": {},
       "output_bytes": 51172,
       "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
@@ -434,83 +440,484 @@
       "workflow": "tideframe-still-1280x720",
       "round": 1,
       "load_before": [
-        8.92919921875,
-        9.6376953125,
-        22.77392578125
+        13.6591796875,
+        14.13720703125,
+        12.27978515625
       ],
-      "wall_ms": 20.984333,
-      "max_rss_bytes": 24215552,
+      "wall_ms": 23.217917,
+      "max_rss_bytes": 24576000,
       "metrics": {},
       "output_bytes": 55056,
       "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
     },
     {
-      "workflow": "tideframe-still-3840x2160",
-      "round": 2,
+      "workflow": "tideframe-react-still-1920x1080",
+      "round": 1,
       "load_before": [
-        8.92919921875,
-        9.6376953125,
-        22.77392578125
+        13.6591796875,
+        14.13720703125,
+        12.27978515625
       ],
-      "wall_ms": 60.265875,
-      "max_rss_bytes": 84295680,
+      "wall_ms": 211.938583,
+      "max_rss_bytes": 59932672,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 1,
+      "load_before": [
+        13.6591796875,
+        14.13720703125,
+        12.27978515625
+      ],
+      "wall_ms": 3948.050458,
+      "max_rss_bytes": 635879424,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 1,
+      "load_before": [
+        28.18017578125,
+        17.1396484375,
+        13.35009765625
+      ],
+      "wall_ms": 36.298833,
+      "max_rss_bytes": 34045952,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "tideframe-react-still-3840x2160",
+      "round": 1,
+      "load_before": [
+        28.18017578125,
+        17.1396484375,
+        13.35009765625
+      ],
+      "wall_ms": 226.579,
+      "max_rss_bytes": 83230720,
       "metrics": {},
       "output_bytes": 263586,
       "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
     },
     {
       "workflow": "remotion-still-3840x2160",
-      "round": 2,
+      "round": 1,
       "load_before": [
-        8.92919921875,
-        9.6376953125,
-        22.77392578125
+        28.18017578125,
+        17.1396484375,
+        13.35009765625
       ],
-      "wall_ms": 2010.723583,
-      "max_rss_bytes": 656424960,
+      "wall_ms": 3246.961875,
+      "max_rss_bytes": 655179776,
       "metrics": {},
       "output_bytes": 238950,
       "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
     },
     {
-      "workflow": "tideframe-profile",
-      "round": 2,
+      "workflow": "tideframe-still-3840x2160",
+      "round": 1,
       "load_before": [
-        8.8544921875,
-        9.6103515625,
-        22.68701171875
+        26.56396484375,
+        16.98779296875,
+        13.318359375
       ],
-      "wall_ms": 427.816416,
-      "max_rss_bytes": 40026112,
+      "wall_ms": 150.930833,
+      "max_rss_bytes": 84656128,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "tideframe-react-profile",
+      "round": 1,
+      "load_before": [
+        26.56396484375,
+        16.98779296875,
+        13.318359375
+      ],
+      "wall_ms": 890.744,
+      "max_rss_bytes": 76677120,
       "metrics": {
-        "draw_ms": 413.463871,
-        "draw_fps": 1306.0391436232649,
+        "setup_ms": 210.868541,
+        "input_ms": 31.648797,
+        "draw_ms": 627.271955,
+        "wall_ms": 876.101
+      }
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 1,
+      "load_before": [
+        26.56396484375,
+        16.98779296875,
+        13.318359375
+      ],
+      "wall_ms": 475.308042,
+      "max_rss_bytes": 40861696,
+      "metrics": {
+        "draw_ms": 453.364192,
+        "draw_fps": 1191.095392024256,
         "scene_draw_ms": [
-          64.66228699999999,
-          138.382668,
-          30.854296,
-          51.890585,
-          87.664457,
-          40.009578
+          72.427667,
+          165.927749,
+          33.231209,
+          55.757372,
+          89.464243,
+          36.555952000000005
         ]
       }
     },
     {
       "workflow": "tideframe-x264-video",
+      "round": 1,
+      "load_before": [
+        26.56396484375,
+        16.98779296875,
+        13.318359375
+      ],
+      "wall_ms": 1899.527834,
+      "max_rss_bytes": 435994624,
+      "metrics": {
+        "draw_ms": 644.512969,
+        "submit_ms": 1160.296838,
+        "encode_ms": 1237.8844629999999,
+        "setup_ms": 3.374875,
+        "wall_ms": 1887.256458
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "tideframe-react-video",
+      "round": 1,
+      "load_before": [
+        37.5693359375,
+        19.42822265625,
+        14.201171875
+      ],
+      "wall_ms": 1481.047833,
+      "max_rss_bytes": 80789504,
+      "metrics": {
+        "input_ms": 4.288130000000001,
+        "draw_ms": 460.012365,
+        "submit_ms": 701.249292,
+        "encode_ms": 815.3885437250137,
+        "mux_ms": 10.750379800796509,
+        "copy_ms": 87.37011730670929,
+        "drain_ms": 562.0614148378372,
+        "setup_ms": 284.11175,
+        "wall_ms": 1471.456834,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "ccb0c98cf2d6d41c3f749366133e5b6e6b1671f87a45a0d65c854d988b1ff9b3"
+    },
+    {
+      "workflow": "tideframe-react-compact-video",
+      "round": 1,
+      "load_before": [
+        37.5693359375,
+        19.42822265625,
+        14.201171875
+      ],
+      "wall_ms": 1370.999125,
+      "max_rss_bytes": 80871424,
+      "metrics": {
+        "input_ms": 2.739264,
+        "draw_ms": 442.766659,
+        "submit_ms": 712.981677,
+        "encode_ms": 789.1008647680283,
+        "mux_ms": 7.693962574005127,
+        "copy_ms": 99.35378456115723,
+        "drain_ms": 578.6479915380478,
+        "setup_ms": 182.56449999999998,
+        "wall_ms": 1362.362625,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "25966d4ace7e3916502d0195cbefe46782bdba37d1f7b3a7532f02d33c7e1a6d"
+    },
+    {
+      "workflow": "tideframe-react-x264-video",
+      "round": 1,
+      "load_before": [
+        37.5693359375,
+        19.42822265625,
+        14.201171875
+      ],
+      "wall_ms": 1841.096625,
+      "max_rss_bytes": 424312832,
+      "metrics": {
+        "input_ms": 13.150326,
+        "draw_ms": 704.821086,
+        "submit_ms": 865.733882,
+        "encode_ms": 961.057382,
+        "setup_ms": 151.61425,
+        "wall_ms": 1832.9645
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "remotion-video",
+      "round": 1,
+      "load_before": [
+        35.28125,
+        19.2548828125,
+        14.17041015625
+      ],
+      "wall_ms": 8981.944792,
+      "max_rss_bytes": 665550848,
+      "metrics": {},
+      "output_bytes": 1359970,
+      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
+    },
+    {
+      "workflow": "tideframe-video",
+      "round": 1,
+      "load_before": [
+        30.83984375,
+        18.833984375,
+        14.080078125
+      ],
+      "wall_ms": 1271.319292,
+      "max_rss_bytes": 71794688,
+      "metrics": {
+        "draw_ms": 431.198053,
+        "submit_ms": 715.349625,
+        "encode_ms": 790.8672460317612,
+        "mux_ms": 31.121867537498474,
+        "copy_ms": 99.99545335769653,
+        "drain_ms": 568.7369565963745,
+        "setup_ms": 3.038583,
+        "wall_ms": 1259.018875,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "0ee7957611bd5c418f040aec5b3edb4a05f253afc6aeccfed7402734684377de"
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 1,
+      "load_before": [
+        30.83984375,
+        18.833984375,
+        14.080078125
+      ],
+      "wall_ms": 1284.163542,
+      "max_rss_bytes": 71532544,
+      "metrics": {
+        "draw_ms": 392.51021099999997,
+        "submit_ms": 769.214249,
+        "encode_ms": 865.3646949529648,
+        "mux_ms": 8.668885111808777,
+        "copy_ms": 99.9284896850586,
+        "drain_ms": 629.5001312494278,
+        "setup_ms": 3.316958,
+        "wall_ms": 1272.2354579999999,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "5c19cd1e55742a06ade151e1d3bdd6a4e22fcf9d4d750c01cf1ce902768fcf32"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
       "round": 2,
       "load_before": [
-        8.8544921875,
-        9.6103515625,
-        22.68701171875
+        30.83984375,
+        18.833984375,
+        14.080078125
       ],
-      "wall_ms": 1955.724,
-      "max_rss_bytes": 435634176,
+      "wall_ms": 1795.209375,
+      "max_rss_bytes": 657883136,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 2,
+      "load_before": [
+        28.9306640625,
+        18.63720703125,
+        14.03857421875
+      ],
+      "wall_ms": 28.341167,
+      "max_rss_bytes": 33980416,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "tideframe-react-still-1920x1080",
+      "round": 2,
+      "load_before": [
+        28.9306640625,
+        18.63720703125,
+        14.03857421875
+      ],
+      "wall_ms": 163.120834,
+      "max_rss_bytes": 59850752,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 2,
+      "load_before": [
+        28.9306640625,
+        18.63720703125,
+        14.03857421875
+      ],
+      "wall_ms": 2352.887791,
+      "max_rss_bytes": 635928576,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-still-3840x2160",
+      "round": 2,
+      "load_before": [
+        28.9306640625,
+        18.63720703125,
+        14.03857421875
+      ],
+      "wall_ms": 73.443917,
+      "max_rss_bytes": 84721664,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "tideframe-react-still-3840x2160",
+      "round": 2,
+      "load_before": [
+        28.9306640625,
+        18.63720703125,
+        14.03857421875
+      ],
+      "wall_ms": 197.66875,
+      "max_rss_bytes": 83345408,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 2,
+      "load_before": [
+        28.9306640625,
+        18.63720703125,
+        14.03857421875
+      ],
+      "wall_ms": 304.154542,
+      "max_rss_bytes": 39993344,
       "metrics": {
-        "draw_ms": 738.861379,
-        "submit_ms": 1133.670317,
-        "encode_ms": 1201.610984,
-        "setup_ms": 3.106792,
-        "wall_ms": 1944.7083329999998
+        "draw_ms": 291.739608,
+        "draw_fps": 1850.9656734713924,
+        "scene_draw_ms": [
+          40.778665,
+          99.952155,
+          21.997084,
+          38.249746,
+          65.125379,
+          25.636579
+        ]
+      }
+    },
+    {
+      "workflow": "tideframe-react-profile",
+      "round": 2,
+      "load_before": [
+        28.9306640625,
+        18.63720703125,
+        14.03857421875
+      ],
+      "wall_ms": 556.579875,
+      "max_rss_bytes": 81330176,
+      "metrics": {
+        "setup_ms": 121.788584,
+        "input_ms": 18.255872,
+        "draw_ms": 404.097268,
+        "wall_ms": 548.899166
+      }
+    },
+    {
+      "workflow": "tideframe-react-video",
+      "round": 2,
+      "load_before": [
+        28.9306640625,
+        18.63720703125,
+        14.03857421875
+      ],
+      "wall_ms": 1417.618667,
+      "max_rss_bytes": 80953344,
+      "metrics": {
+        "input_ms": 19.646002,
+        "draw_ms": 449.871095,
+        "submit_ms": 691.905129,
+        "encode_ms": 777.0774512290955,
+        "mux_ms": 10.588600039482117,
+        "copy_ms": 90.0560804605484,
+        "drain_ms": 556.3984565734863,
+        "setup_ms": 224.895334,
+        "wall_ms": 1407.7639159999999,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "187ed9b1461f301d0949ff18dd592a0947eaa63045d0811dde8da2aebad09992"
+    },
+    {
+      "workflow": "tideframe-react-compact-video",
+      "round": 2,
+      "load_before": [
+        27.49462890625,
+        18.51025390625,
+        14.0205078125
+      ],
+      "wall_ms": 1508.796834,
+      "max_rss_bytes": 81149952,
+      "metrics": {
+        "input_ms": 4.233422,
+        "draw_ms": 639.9390659999999,
+        "submit_ms": 580.130127,
+        "encode_ms": 675.5415802001953,
+        "mux_ms": 12.706958055496216,
+        "copy_ms": 103.04438078403473,
+        "drain_ms": 414.75670981407166,
+        "setup_ms": 251.597375,
+        "wall_ms": 1498.143042,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "7059e2711ecb4d57efad3e7529dbbc1462fa0413e4ea32e225890bc37b0e673b"
+    },
+    {
+      "workflow": "tideframe-react-x264-video",
+      "round": 2,
+      "load_before": [
+        27.49462890625,
+        18.51025390625,
+        14.0205078125
+      ],
+      "wall_ms": 1929.752,
+      "max_rss_bytes": 434831360,
+      "metrics": {
+        "input_ms": 12.041953,
+        "draw_ms": 779.689704,
+        "submit_ms": 930.5422490000001,
+        "encode_ms": 1002.2002080000001,
+        "setup_ms": 126.167334,
+        "wall_ms": 1921.333041
       },
       "output_bytes": 1446243,
       "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
@@ -519,12 +926,12 @@
       "workflow": "remotion-video",
       "round": 2,
       "load_before": [
-        8.8544921875,
-        9.6103515625,
-        22.68701171875
+        26.41357421875,
+        18.43505859375,
+        14.02001953125
       ],
-      "wall_ms": 8399.548542,
-      "max_rss_bytes": 670498816,
+      "wall_ms": 9036.369125,
+      "max_rss_bytes": 667549696,
       "metrics": {},
       "output_bytes": 1359970,
       "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
@@ -533,381 +940,634 @@
       "workflow": "tideframe-video",
       "round": 2,
       "load_before": [
-        9.30224609375,
-        9.673828125,
-        22.55615234375
+        23.73583984375,
+        18.1240234375,
+        13.9609375
       ],
-      "wall_ms": 1450.41475,
-      "max_rss_bytes": 74792960,
+      "wall_ms": 1255.80175,
+      "max_rss_bytes": 71532544,
       "metrics": {
-        "draw_ms": 379.150106,
-        "submit_ms": 939.364247,
-        "encode_ms": 1041.6422853469849,
-        "mux_ms": 10.54675042629242,
-        "copy_ms": 84.10824513435364,
-        "drain_ms": 775.0211751461029,
-        "setup_ms": 3.431833,
-        "wall_ms": 1437.3266250000001
+        "draw_ms": 400.572618,
+        "submit_ms": 747.553864,
+        "encode_ms": 827.6764522790909,
+        "mux_ms": 10.86306917667389,
+        "copy_ms": 92.2260867357254,
+        "drain_ms": 613.698793053627,
+        "setup_ms": 2.923083,
+        "wall_ms": 1244.736833,
+        "quality": 0.6
       },
-      "output_bytes": 7192189,
-      "sha256": "5111df5fcee36d8adc2f30dbb9b6a8e99c1c726c497300d6836ba288012a3ec4"
+      "output_bytes": 1180993,
+      "sha256": "03ab57527978b1308f9911dfa5a2305a5e51d749c36bf81398a1064a15924bea"
     },
     {
       "workflow": "tideframe-compact-video",
       "round": 2,
       "load_before": [
-        9.30224609375,
-        9.673828125,
-        22.55615234375
+        23.73583984375,
+        18.1240234375,
+        13.9609375
       ],
-      "wall_ms": 1410.007875,
-      "max_rss_bytes": 71090176,
+      "wall_ms": 1251.475583,
+      "max_rss_bytes": 71516160,
       "metrics": {
-        "draw_ms": 372.260694,
-        "submit_ms": 948.991971,
-        "encode_ms": 1016.2078001499176,
-        "mux_ms": 7.025138258934021,
-        "copy_ms": 78.99412751197815,
-        "drain_ms": 794.0207167863846,
-        "setup_ms": 2.5165830000000002,
-        "wall_ms": 1399.996667
+        "draw_ms": 416.000245,
+        "submit_ms": 734.9581929999999,
+        "encode_ms": 808.0566474199295,
+        "mux_ms": 10.70570182800293,
+        "copy_ms": 102.49214231967926,
+        "drain_ms": 596.753030538559,
+        "setup_ms": 2.97675,
+        "wall_ms": 1240.73875,
+        "quality": 0.55
       },
-      "output_bytes": 1345771,
-      "sha256": "b7cf4f4ea908ab2c0f3c1a670be5c805a5ca9800d815b28baf050e3ccead738a"
-    },
-    {
-      "workflow": "tideframe-still-1280x720",
-      "round": 2,
-      "load_before": [
-        9.43798828125,
-        9.69580078125,
-        22.48828125
-      ],
-      "wall_ms": 22.613083,
-      "max_rss_bytes": 24150016,
-      "metrics": {},
-      "output_bytes": 55056,
-      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
-    },
-    {
-      "workflow": "remotion-still-1280x720",
-      "round": 2,
-      "load_before": [
-        9.43798828125,
-        9.69580078125,
-        22.48828125
-      ],
-      "wall_ms": 1951.614542,
-      "max_rss_bytes": 655949824,
-      "metrics": {},
-      "output_bytes": 51172,
-      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
-    },
-    {
-      "workflow": "tideframe-still-1920x1080",
-      "round": 2,
-      "load_before": [
-        9.43798828125,
-        9.69580078125,
-        22.48828125
-      ],
-      "wall_ms": 29.522083,
-      "max_rss_bytes": 33587200,
-      "metrics": {},
-      "output_bytes": 95068,
-      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
-    },
-    {
-      "workflow": "remotion-still-1920x1080",
-      "round": 2,
-      "load_before": [
-        9.43798828125,
-        9.69580078125,
-        22.48828125
-      ],
-      "wall_ms": 2235.088334,
-      "max_rss_bytes": 656752640,
-      "metrics": {},
-      "output_bytes": 89335,
-      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
-    },
-    {
-      "workflow": "tideframe-profile",
-      "round": 3,
-      "load_before": [
-        9.00244140625,
-        9.60107421875,
-        22.3798828125
-      ],
-      "wall_ms": 543.062042,
-      "max_rss_bytes": 40288256,
-      "metrics": {
-        "draw_ms": 527.21815,
-        "draw_fps": 1024.243949112905,
-        "scene_draw_ms": [
-          67.355625,
-          161.953664,
-          39.698328,
-          67.390325,
-          127.553792,
-          63.26641600000001
-        ]
-      }
-    },
-    {
-      "workflow": "remotion-video",
-      "round": 3,
-      "load_before": [
-        9.00244140625,
-        9.60107421875,
-        22.3798828125
-      ],
-      "wall_ms": 9179.418083,
-      "max_rss_bytes": 670531584,
-      "metrics": {},
-      "output_bytes": 1359970,
-      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
-    },
-    {
-      "workflow": "tideframe-video",
-      "round": 3,
-      "load_before": [
-        8.9697265625,
-        9.57958984375,
-        22.22314453125
-      ],
-      "wall_ms": 1463.546167,
-      "max_rss_bytes": 75235328,
-      "metrics": {
-        "draw_ms": 444.688032,
-        "submit_ms": 881.99326,
-        "encode_ms": 985.2921316623688,
-        "mux_ms": 11.85045063495636,
-        "copy_ms": 84.67100167274475,
-        "drain_ms": 709.0074700117111,
-        "setup_ms": 4.144042,
-        "wall_ms": 1448.6997079999999
-      },
-      "output_bytes": 7192189,
-      "sha256": "3914a2e4ce46cd9e6b1d262172a1891bab4f913252ab33345127f9643648dd46"
-    },
-    {
-      "workflow": "tideframe-compact-video",
-      "round": 3,
-      "load_before": [
-        8.9697265625,
-        9.57958984375,
-        22.22314453125
-      ],
-      "wall_ms": 1396.268041,
-      "max_rss_bytes": 71630848,
-      "metrics": {
-        "draw_ms": 362.710086,
-        "submit_ms": 940.466744,
-        "encode_ms": 1010.7801166772842,
-        "mux_ms": 7.2604581117630005,
-        "copy_ms": 73.65796446800232,
-        "drain_ms": 795.5299085378647,
-        "setup_ms": 2.919708,
-        "wall_ms": 1385.898708
-      },
-      "output_bytes": 1345771,
-      "sha256": "a4bf81b410dbebc1f1b4b3c6882f7da32661461608076d848b3702afafbaa0fd"
+      "output_bytes": 1044537,
+      "sha256": "44c4da8414b72879d5f6238872252104d3fe8f257199ed712fd4f5298998db8c"
     },
     {
       "workflow": "tideframe-x264-video",
-      "round": 3,
+      "round": 2,
       "load_before": [
-        8.9697265625,
-        9.57958984375,
-        22.22314453125
+        23.73583984375,
+        18.1240234375,
+        13.9609375
       ],
-      "wall_ms": 1710.600834,
+      "wall_ms": 1451.412667,
       "max_rss_bytes": 435404800,
       "metrics": {
-        "draw_ms": 618.705258,
-        "submit_ms": 990.035213,
-        "encode_ms": 1078.148463,
-        "setup_ms": 2.635459,
-        "wall_ms": 1700.2134170000002
+        "draw_ms": 497.446458,
+        "submit_ms": 871.2697489999999,
+        "encode_ms": 941.137749,
+        "setup_ms": 3.039542,
+        "wall_ms": 1442.5053750000002
       },
       "output_bytes": 1446243,
       "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
     },
     {
       "workflow": "remotion-still-1280x720",
-      "round": 3,
+      "round": 2,
       "load_before": [
-        8.8115234375,
-        9.53662109375,
-        22.1337890625
+        22.0751953125,
+        17.87255859375,
+        13.896484375
       ],
-      "wall_ms": 2672.031041,
-      "max_rss_bytes": 658161664,
+      "wall_ms": 2194.808625,
+      "max_rss_bytes": 657604608,
       "metrics": {},
       "output_bytes": 51172,
       "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
     },
     {
       "workflow": "tideframe-still-1280x720",
-      "round": 3,
+      "round": 2,
       "load_before": [
-        8.505859375,
-        9.4609375,
-        22.033203125
+        22.0751953125,
+        17.87255859375,
+        13.896484375
       ],
-      "wall_ms": 28.547666,
-      "max_rss_bytes": 24264704,
+      "wall_ms": 35.592,
+      "max_rss_bytes": 24838144,
       "metrics": {},
       "output_bytes": 55056,
       "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
     },
     {
-      "workflow": "remotion-still-1920x1080",
-      "round": 3,
+      "workflow": "tideframe-react-still-1280x720",
+      "round": 2,
       "load_before": [
-        8.505859375,
-        9.4609375,
-        22.033203125
+        22.0751953125,
+        17.87255859375,
+        13.896484375
       ],
-      "wall_ms": 2769.732458,
-      "max_rss_bytes": 657440768,
+      "wall_ms": 269.244167,
+      "max_rss_bytes": 61030400,
       "metrics": {},
-      "output_bytes": 89335,
-      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
-    },
-    {
-      "workflow": "tideframe-still-1920x1080",
-      "round": 3,
-      "load_before": [
-        8.505859375,
-        9.4609375,
-        22.033203125
-      ],
-      "wall_ms": 40.16225,
-      "max_rss_bytes": 33701888,
-      "metrics": {},
-      "output_bytes": 95068,
-      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
-    },
-    {
-      "workflow": "remotion-still-3840x2160",
-      "round": 3,
-      "load_before": [
-        8.505859375,
-        9.4609375,
-        22.033203125
-      ],
-      "wall_ms": 2794.345292,
-      "max_rss_bytes": 658128896,
-      "metrics": {},
-      "output_bytes": 238950,
-      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
     },
     {
       "workflow": "tideframe-still-3840x2160",
       "round": 3,
       "load_before": [
-        8.14501953125,
-        9.3701171875,
-        21.92724609375
+        22.0751953125,
+        17.87255859375,
+        13.896484375
       ],
-      "wall_ms": 102.349334,
-      "max_rss_bytes": 84344832,
+      "wall_ms": 106.325916,
+      "max_rss_bytes": 84639744,
       "metrics": {},
       "output_bytes": 263586,
       "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
     },
     {
-      "workflow": "tideframe-video",
-      "round": 4,
+      "workflow": "tideframe-react-still-3840x2160",
+      "round": 3,
       "load_before": [
-        8.14501953125,
-        9.3701171875,
-        21.92724609375
+        22.0751953125,
+        17.87255859375,
+        13.896484375
       ],
-      "wall_ms": 1477.971583,
-      "max_rss_bytes": 74907648,
-      "metrics": {
-        "draw_ms": 430.558322,
-        "submit_ms": 895.6628420000001,
-        "encode_ms": 1000.7279564142227,
-        "mux_ms": 26.620420813560486,
-        "copy_ms": 94.15329253673553,
-        "drain_ms": 713.9943369626999,
-        "setup_ms": 4.02525,
-        "wall_ms": 1464.595583
-      },
-      "output_bytes": 7192189,
-      "sha256": "4c840aaf0bf1a2014b9fb4fd70b044acec9b64839849385452f3a876c6d39434"
+      "wall_ms": 243.576125,
+      "max_rss_bytes": 83214336,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
     },
     {
-      "workflow": "tideframe-compact-video",
-      "round": 4,
+      "workflow": "remotion-still-3840x2160",
+      "round": 3,
       "load_before": [
-        8.14501953125,
-        9.3701171875,
-        21.92724609375
+        22.0751953125,
+        17.87255859375,
+        13.896484375
       ],
-      "wall_ms": 1464.434958,
-      "max_rss_bytes": 70877184,
-      "metrics": {
-        "draw_ms": 411.771514,
-        "submit_ms": 925.146433,
-        "encode_ms": 1025.3051257133484,
-        "mux_ms": 8.380120396614075,
-        "copy_ms": 77.58287954330444,
-        "drain_ms": 743.5730859041214,
-        "setup_ms": 3.341166,
-        "wall_ms": 1451.2349159999999
-      },
-      "output_bytes": 1345771,
-      "sha256": "17ff99e79c3a024622c94780e564f95bafba6b24772a2c29d98ba41d1243766f"
+      "wall_ms": 2005.268542,
+      "max_rss_bytes": 659210240,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
     },
     {
-      "workflow": "tideframe-x264-video",
-      "round": 4,
+      "workflow": "tideframe-react-profile",
+      "round": 3,
       "load_before": [
-        8.45361328125,
-        9.41357421875,
-        21.86865234375
+        20.54736328125,
+        17.62548828125,
+        13.83251953125
       ],
-      "wall_ms": 2317.608083,
-      "max_rss_bytes": 416907264,
+      "wall_ms": 553.404875,
+      "max_rss_bytes": 81133568,
       "metrics": {
-        "draw_ms": 836.57863,
-        "submit_ms": 1377.280957,
-        "encode_ms": 1466.799998,
-        "setup_ms": 2.878875,
-        "wall_ms": 2307.076292
+        "setup_ms": 121.443125,
+        "input_ms": 14.96883,
+        "draw_ms": 405.068243,
+        "wall_ms": 545.613708
+      }
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 3,
+      "load_before": [
+        20.54736328125,
+        17.62548828125,
+        13.83251953125
+      ],
+      "wall_ms": 378.543167,
+      "max_rss_bytes": 40239104,
+      "metrics": {
+        "draw_ms": 364.88862,
+        "draw_fps": 1479.9036484064643,
+        "scene_draw_ms": [
+          54.14704,
+          120.591126,
+          25.42504,
+          46.001621,
+          80.811167,
+          37.912625999999996
+        ]
+      }
+    },
+    {
+      "workflow": "tideframe-react-compact-video",
+      "round": 3,
+      "load_before": [
+        20.54736328125,
+        17.62548828125,
+        13.83251953125
+      ],
+      "wall_ms": 1412.338167,
+      "max_rss_bytes": 80330752,
+      "metrics": {
+        "input_ms": 3.543382,
+        "draw_ms": 419.52968699999997,
+        "submit_ms": 736.102496,
+        "encode_ms": 822.3349195718765,
+        "mux_ms": 8.28198790550232,
+        "copy_ms": 84.33782577514648,
+        "drain_ms": 612.6782392263412,
+        "setup_ms": 222.16108400000002,
+        "wall_ms": 1402.786833,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "6b9c439832092ffc1d2fe494c8175b347985053b2886d43915ebfc9c17e13271"
+    },
+    {
+      "workflow": "tideframe-react-x264-video",
+      "round": 3,
+      "load_before": [
+        20.54736328125,
+        17.62548828125,
+        13.83251953125
+      ],
+      "wall_ms": 1904.903292,
+      "max_rss_bytes": 435912704,
+      "metrics": {
+        "input_ms": 14.594378,
+        "draw_ms": 776.547949,
+        "submit_ms": 916.2755259999999,
+        "encode_ms": 989.640401,
+        "setup_ms": 114.484875,
+        "wall_ms": 1896.6405
       },
       "output_bytes": 1446243,
       "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
     },
     {
       "workflow": "remotion-video",
-      "round": 4,
+      "round": 3,
       "load_before": [
-        8.45361328125,
-        9.41357421875,
-        21.86865234375
+        19.86279296875,
+        17.53173828125,
+        13.82177734375
       ],
-      "wall_ms": 9401.379875,
-      "max_rss_bytes": 666009600,
+      "wall_ms": 8615.095542,
+      "max_rss_bytes": 668155904,
       "metrics": {},
       "output_bytes": 1359970,
       "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
     },
     {
+      "workflow": "tideframe-video",
+      "round": 3,
+      "load_before": [
+        18.67236328125,
+        17.3232421875,
+        13.77001953125
+      ],
+      "wall_ms": 1266.048791,
+      "max_rss_bytes": 71401472,
+      "metrics": {
+        "draw_ms": 349.899086,
+        "submit_ms": 812.2505100000001,
+        "encode_ms": 891.2454611063004,
+        "mux_ms": 8.70999300479889,
+        "copy_ms": 108.00332975387573,
+        "drain_ms": 659.6296741962433,
+        "setup_ms": 3.015917,
+        "wall_ms": 1254.876,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "9788b3933f5b88dafc66f482596cdc24ce40b6655caba73eeddf363e6814a894"
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 3,
+      "load_before": [
+        18.0576171875,
+        17.21826171875,
+        13.75341796875
+      ],
+      "wall_ms": 1258.487083,
+      "max_rss_bytes": 71401472,
+      "metrics": {
+        "draw_ms": 400.73587399999997,
+        "submit_ms": 754.83396,
+        "encode_ms": 824.368052482605,
+        "mux_ms": 11.877283096313477,
+        "copy_ms": 87.72849380970001,
+        "drain_ms": 616.2792546749115,
+        "setup_ms": 2.933041,
+        "wall_ms": 1244.0490829999999,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "ca1725e2b3fd3d1ba425fa4f4cdda10515b8dda855f4b1feb9fbf10e15cd8471"
+    },
+    {
+      "workflow": "tideframe-x264-video",
+      "round": 3,
+      "load_before": [
+        18.0576171875,
+        17.21826171875,
+        13.75341796875
+      ],
+      "wall_ms": 1892.524167,
+      "max_rss_bytes": 435798016,
+      "metrics": {
+        "draw_ms": 609.189589,
+        "submit_ms": 1202.0018770000001,
+        "encode_ms": 1270.594544,
+        "setup_ms": 2.871041,
+        "wall_ms": 1883.541916
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "tideframe-react-video",
+      "round": 3,
+      "load_before": [
+        16.8515625,
+        16.98193359375,
+        13.68994140625
+      ],
+      "wall_ms": 1391.488209,
+      "max_rss_bytes": 80936960,
+      "metrics": {
+        "input_ms": 2.9658029999999997,
+        "draw_ms": 416.57976,
+        "submit_ms": 731.075152,
+        "encode_ms": 813.1386610269547,
+        "mux_ms": 8.582741379737854,
+        "copy_ms": 85.52178001403809,
+        "drain_ms": 605.4680386781693,
+        "setup_ms": 211.193916,
+        "wall_ms": 1382.494542,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "0cbab148e7f7db47e984be321cf1be90a4a93060cc8fbb78c0d4fd2cb4ba226a"
+    },
+    {
       "workflow": "tideframe-still-1280x720",
+      "round": 3,
+      "load_before": [
+        16.8515625,
+        16.98193359375,
+        13.68994140625
+      ],
+      "wall_ms": 25.670167,
+      "max_rss_bytes": 24461312,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "tideframe-react-still-1280x720",
+      "round": 3,
+      "load_before": [
+        16.8515625,
+        16.98193359375,
+        13.68994140625
+      ],
+      "wall_ms": 153.190958,
+      "max_rss_bytes": 60243968,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "remotion-still-1280x720",
+      "round": 3,
+      "load_before": [
+        16.8515625,
+        16.98193359375,
+        13.68994140625
+      ],
+      "wall_ms": 2047.139375,
+      "max_rss_bytes": 657571840,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 3,
+      "load_before": [
+        16.8515625,
+        16.98193359375,
+        13.68994140625
+      ],
+      "wall_ms": 29.755167,
+      "max_rss_bytes": 33914880,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "tideframe-react-still-1920x1080",
+      "round": 3,
+      "load_before": [
+        16.8515625,
+        16.98193359375,
+        13.68994140625
+      ],
+      "wall_ms": 144.084666,
+      "max_rss_bytes": 60440576,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 3,
+      "load_before": [
+        16.8515625,
+        16.98193359375,
+        13.68994140625
+      ],
+      "wall_ms": 1822.129875,
+      "max_rss_bytes": 660340736,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-profile",
       "round": 4,
       "load_before": [
-        9.3701171875,
-        9.56689453125,
-        21.7763671875
+        15.90234375,
+        16.78271484375,
+        13.638671875
       ],
-      "wall_ms": 37.846458,
-      "max_rss_bytes": 24248320,
+      "wall_ms": 324.586,
+      "max_rss_bytes": 40337408,
+      "metrics": {
+        "draw_ms": 311.43800799999997,
+        "draw_fps": 1733.892415597521,
+        "scene_draw_ms": [
+          55.157337,
+          104.13091800000001,
+          22.341457,
+          38.445838,
+          64.750541,
+          26.611917
+        ]
+      }
+    },
+    {
+      "workflow": "tideframe-react-profile",
+      "round": 4,
+      "load_before": [
+        15.90234375,
+        16.78271484375,
+        13.638671875
+      ],
+      "wall_ms": 740.969208,
+      "max_rss_bytes": 81231872,
+      "metrics": {
+        "setup_ms": 130.43625,
+        "input_ms": 45.349753,
+        "draw_ms": 553.223326,
+        "wall_ms": 733.015958
+      }
+    },
+    {
+      "workflow": "remotion-video",
+      "round": 4,
+      "load_before": [
+        15.90234375,
+        16.78271484375,
+        13.638671875
+      ],
+      "wall_ms": 9099.28725,
+      "max_rss_bytes": 665468928,
+      "metrics": {},
+      "output_bytes": 1359970,
+      "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
+    },
+    {
+      "workflow": "tideframe-video",
+      "round": 4,
+      "load_before": [
+        14.59423828125,
+        16.47607421875,
+        13.56640625
+      ],
+      "wall_ms": 1251.615375,
+      "max_rss_bytes": 71794688,
+      "metrics": {
+        "draw_ms": 394.717993,
+        "submit_ms": 753.747031,
+        "encode_ms": 826.8915523290634,
+        "mux_ms": 12.615755438804626,
+        "copy_ms": 90.92229962348938,
+        "drain_ms": 613.6280816793442,
+        "setup_ms": 3.9821250000000004,
+        "wall_ms": 1241.5683749999998,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "bc494335531dea88526fd962c34f8f9af70c007d7f2aeb8ef624c5ad19a2e8f9"
+    },
+    {
+      "workflow": "tideframe-compact-video",
+      "round": 4,
+      "load_before": [
+        14.59423828125,
+        16.47607421875,
+        13.56640625
+      ],
+      "wall_ms": 1251.311,
+      "max_rss_bytes": 71909376,
+      "metrics": {
+        "draw_ms": 414.518543,
+        "submit_ms": 737.378372,
+        "encode_ms": 809.979209780693,
+        "mux_ms": 10.9175705909729,
+        "copy_ms": 106.21271848678589,
+        "drain_ms": 589.3531571626663,
+        "setup_ms": 2.658916,
+        "wall_ms": 1240.75025,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "fa00ca941c80d7a35a7e7ac2eeaa3d3cd0ec2d4a714de71571754294a2939f25"
+    },
+    {
+      "workflow": "tideframe-x264-video",
+      "round": 4,
+      "load_before": [
+        13.66552734375,
+        16.251953125,
+        13.50439453125
+      ],
+      "wall_ms": 1620.590625,
+      "max_rss_bytes": 434372608,
+      "metrics": {
+        "draw_ms": 572.863386,
+        "submit_ms": 961.517718,
+        "encode_ms": 1034.149093,
+        "setup_ms": 2.815,
+        "wall_ms": 1611.085458
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "tideframe-react-video",
+      "round": 4,
+      "load_before": [
+        13.66552734375,
+        16.251953125,
+        13.50439453125
+      ],
+      "wall_ms": 1477.701625,
+      "max_rss_bytes": 76087296,
+      "metrics": {
+        "input_ms": 9.976321,
+        "draw_ms": 468.430657,
+        "submit_ms": 685.683887,
+        "encode_ms": 786.1862443685532,
+        "mux_ms": 10.972815752029419,
+        "copy_ms": 91.91474676132202,
+        "drain_ms": 544.7734993696213,
+        "setup_ms": 282.20945800000004,
+        "wall_ms": 1467.458583,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "90a4bcc60a0680ef414cb4d5b4dbdb329987c7c97c3a2b7e8d4def1ad9447dac"
+    },
+    {
+      "workflow": "tideframe-react-compact-video",
+      "round": 4,
+      "load_before": [
+        13.66552734375,
+        16.251953125,
+        13.50439453125
+      ],
+      "wall_ms": 1360.667333,
+      "max_rss_bytes": 80805888,
+      "metrics": {
+        "input_ms": 2.758932,
+        "draw_ms": 427.460392,
+        "submit_ms": 723.76168,
+        "encode_ms": 798.0104104280472,
+        "mux_ms": 7.981998324394226,
+        "copy_ms": 99.04316794872284,
+        "drain_ms": 590.6270818710327,
+        "setup_ms": 176.408833,
+        "wall_ms": 1351.878125,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "60e36b270b071e9101d694f721d3fb26efbc1f9bdf652fd3e5c6c80fbcb1859f"
+    },
+    {
+      "workflow": "tideframe-react-x264-video",
+      "round": 4,
+      "load_before": [
+        12.73095703125,
+        16.01513671875,
+        13.4365234375
+      ],
+      "wall_ms": 1640.095167,
+      "max_rss_bytes": 431882240,
+      "metrics": {
+        "input_ms": 17.977501999999998,
+        "draw_ms": 648.949057,
+        "submit_ms": 787.326666,
+        "encode_ms": 849.2519990000001,
+        "setup_ms": 115.17937500000001,
+        "wall_ms": 1632.419375
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "tideframe-react-still-1280x720",
+      "round": 4,
+      "load_before": [
+        12.73095703125,
+        16.01513671875,
+        13.4365234375
+      ],
+      "wall_ms": 226.038791,
+      "max_rss_bytes": 60129280,
       "metrics": {},
       "output_bytes": 55056,
       "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
@@ -916,241 +1576,249 @@
       "workflow": "remotion-still-1280x720",
       "round": 4,
       "load_before": [
-        9.3701171875,
-        9.56689453125,
-        21.7763671875
+        12.73095703125,
+        16.01513671875,
+        13.4365234375
       ],
-      "wall_ms": 2830.781459,
-      "max_rss_bytes": 657014784,
-      "metrics": {},
-      "output_bytes": 51172,
-      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
-    },
-    {
-      "workflow": "tideframe-still-1920x1080",
-      "round": 4,
-      "load_before": [
-        9.02001953125,
-        9.49072265625,
-        21.677734375
-      ],
-      "wall_ms": 38.494625,
-      "max_rss_bytes": 33636352,
-      "metrics": {},
-      "output_bytes": 95068,
-      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
-    },
-    {
-      "workflow": "remotion-still-1920x1080",
-      "round": 4,
-      "load_before": [
-        9.02001953125,
-        9.49072265625,
-        21.677734375
-      ],
-      "wall_ms": 2847.663083,
-      "max_rss_bytes": 658735104,
-      "metrics": {},
-      "output_bytes": 89335,
-      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
-    },
-    {
-      "workflow": "tideframe-still-3840x2160",
-      "round": 4,
-      "load_before": [
-        9.02001953125,
-        9.49072265625,
-        21.677734375
-      ],
-      "wall_ms": 103.210167,
-      "max_rss_bytes": 84443136,
-      "metrics": {},
-      "output_bytes": 263586,
-      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
-    },
-    {
-      "workflow": "remotion-still-3840x2160",
-      "round": 4,
-      "load_before": [
-        9.02001953125,
-        9.49072265625,
-        21.677734375
-      ],
-      "wall_ms": 2839.294667,
-      "max_rss_bytes": 657555456,
-      "metrics": {},
-      "output_bytes": 238950,
-      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
-    },
-    {
-      "workflow": "tideframe-profile",
-      "round": 4,
-      "load_before": [
-        9.25830078125,
-        9.5322265625,
-        21.62060546875
-      ],
-      "wall_ms": 516.282458,
-      "max_rss_bytes": 40140800,
-      "metrics": {
-        "draw_ms": 500.591499,
-        "draw_fps": 1078.7238718170881,
-        "scene_draw_ms": [
-          67.673996,
-          161.28691,
-          39.518752,
-          64.23296400000001,
-          113.479665,
-          54.399212000000006
-        ]
-      }
-    },
-    {
-      "workflow": "remotion-still-1280x720",
-      "round": 5,
-      "load_before": [
-        9.25830078125,
-        9.5322265625,
-        21.62060546875
-      ],
-      "wall_ms": 2896.527625,
-      "max_rss_bytes": 656424960,
+      "wall_ms": 2296.745333,
+      "max_rss_bytes": 657588224,
       "metrics": {},
       "output_bytes": 51172,
       "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
     },
     {
       "workflow": "tideframe-still-1280x720",
-      "round": 5,
+      "round": 4,
       "load_before": [
-        8.8369140625,
-        9.43994140625,
-        21.51708984375
+        11.95166015625,
+        15.798828125,
+        13.375
       ],
-      "wall_ms": 27.407375,
-      "max_rss_bytes": 24231936,
+      "wall_ms": 20.577125,
+      "max_rss_bytes": 24477696,
       "metrics": {},
       "output_bytes": 55056,
       "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
     },
     {
-      "workflow": "remotion-still-1920x1080",
-      "round": 5,
+      "workflow": "tideframe-react-still-1920x1080",
+      "round": 4,
       "load_before": [
-        8.8369140625,
-        9.43994140625,
-        21.51708984375
+        11.95166015625,
+        15.798828125,
+        13.375
       ],
-      "wall_ms": 2557.364917,
-      "max_rss_bytes": 656523264,
+      "wall_ms": 145.674875,
+      "max_rss_bytes": 59670528,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 4,
+      "load_before": [
+        11.95166015625,
+        15.798828125,
+        13.375
+      ],
+      "wall_ms": 1823.980541,
+      "max_rss_bytes": 658800640,
       "metrics": {},
       "output_bytes": 89335,
       "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
     },
     {
       "workflow": "tideframe-still-1920x1080",
-      "round": 5,
+      "round": 4,
       "load_before": [
-        8.8369140625,
-        9.43994140625,
-        21.51708984375
+        11.95166015625,
+        15.798828125,
+        13.375
       ],
-      "wall_ms": 52.005583,
-      "max_rss_bytes": 33685504,
+      "wall_ms": 31.689667,
+      "max_rss_bytes": 33947648,
       "metrics": {},
       "output_bytes": 95068,
       "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
     },
     {
-      "workflow": "remotion-still-3840x2160",
-      "round": 5,
+      "workflow": "tideframe-react-still-3840x2160",
+      "round": 4,
       "load_before": [
-        8.8369140625,
-        9.43994140625,
-        21.51708984375
+        11.95166015625,
+        15.798828125,
+        13.375
       ],
-      "wall_ms": 2984.137583,
-      "max_rss_bytes": 658522112,
+      "wall_ms": 202.667208,
+      "max_rss_bytes": 83263488,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 4,
+      "load_before": [
+        11.95166015625,
+        15.798828125,
+        13.375
+      ],
+      "wall_ms": 2012.012042,
+      "max_rss_bytes": 660488192,
       "metrics": {},
       "output_bytes": 238950,
       "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
     },
     {
       "workflow": "tideframe-still-3840x2160",
-      "round": 5,
+      "round": 4,
       "load_before": [
-        8.9296875,
-        9.44921875,
-        21.44921875
+        11.634765625,
+        15.6689453125,
+        13.34326171875
       ],
-      "wall_ms": 83.916875,
-      "max_rss_bytes": 84377600,
+      "wall_ms": 61.832708,
+      "max_rss_bytes": 84656128,
       "metrics": {},
       "output_bytes": 263586,
       "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
     },
     {
-      "workflow": "tideframe-profile",
+      "workflow": "tideframe-video",
       "round": 5,
       "load_before": [
-        8.9296875,
-        9.44921875,
-        21.44921875
+        11.634765625,
+        15.6689453125,
+        13.34326171875
       ],
-      "wall_ms": 414.825958,
-      "max_rss_bytes": 39763968,
+      "wall_ms": 1256.521292,
+      "max_rss_bytes": 71827456,
       "metrics": {
-        "draw_ms": 401.41341800000004,
-        "draw_fps": 1345.2465109175796,
-        "scene_draw_ms": [
-          53.271412999999995,
-          131.214044,
-          29.952376,
-          51.471463,
-          91.489293,
-          44.014829
-        ]
-      }
+        "draw_ms": 399.471513,
+        "submit_ms": 753.558258,
+        "encode_ms": 825.7091048955917,
+        "mux_ms": 13.610423922538757,
+        "copy_ms": 113.0362116098404,
+        "drain_ms": 595.5032769441605,
+        "setup_ms": 2.9202920000000003,
+        "wall_ms": 1245.3384999999998,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "a4d796f0b14ca57707c364544aa0e102953f6808079967707fbed4bf6f6dc95f"
     },
     {
       "workflow": "tideframe-compact-video",
       "round": 5,
       "load_before": [
-        8.9296875,
-        9.44921875,
-        21.44921875
+        11.634765625,
+        15.6689453125,
+        13.34326171875
       ],
-      "wall_ms": 1443.015542,
-      "max_rss_bytes": 71630848,
+      "wall_ms": 1249.919709,
+      "max_rss_bytes": 71745536,
       "metrics": {
-        "draw_ms": 444.634708,
-        "submit_ms": 878.7632189999999,
-        "encode_ms": 970.5583378076553,
-        "mux_ms": 8.628496527671814,
-        "copy_ms": 70.85140204429626,
-        "drain_ms": 736.4114640951157,
-        "setup_ms": 3.9636669999999996,
-        "wall_ms": 1430.142375
+        "draw_ms": 409.601963,
+        "submit_ms": 743.125842,
+        "encode_ms": 816.602509021759,
+        "mux_ms": 8.383864045143127,
+        "copy_ms": 99.91673457622528,
+        "drain_ms": 601.160005569458,
+        "setup_ms": 3.081833,
+        "wall_ms": 1239.467917,
+        "quality": 0.55
       },
-      "output_bytes": 1345771,
-      "sha256": "c5dc8e738f46fb40c48629a82f0e28d6c3a49e160ac562b1d9bbd1f6fde5b120"
+      "output_bytes": 1044537,
+      "sha256": "b0dc73dd2ef09d183e2533b428e5c4275a0d09d510ce7cc4849823e7974385c8"
     },
     {
       "workflow": "tideframe-x264-video",
       "round": 5,
       "load_before": [
-        8.9296875,
-        9.44921875,
-        21.44921875
+        11.634765625,
+        15.6689453125,
+        13.34326171875
       ],
-      "wall_ms": 2273.811792,
-      "max_rss_bytes": 431489024,
+      "wall_ms": 2028.476416,
+      "max_rss_bytes": 435683328,
       "metrics": {
-        "draw_ms": 885.156687,
-        "submit_ms": 1284.896871,
-        "encode_ms": 1372.032454,
-        "setup_ms": 3.3249999999999997,
-        "wall_ms": 2261.623
+        "draw_ms": 649.0134869999999,
+        "submit_ms": 1296.126591,
+        "encode_ms": 1364.347883,
+        "setup_ms": 3.163,
+        "wall_ms": 2017.551708
+      },
+      "output_bytes": 1446243,
+      "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
+    },
+    {
+      "workflow": "tideframe-react-video",
+      "round": 5,
+      "load_before": [
+        13.42529296875,
+        15.97314453125,
+        13.4638671875
+      ],
+      "wall_ms": 1392.699291,
+      "max_rss_bytes": 80986112,
+      "metrics": {
+        "input_ms": 2.6462399999999997,
+        "draw_ms": 414.07308,
+        "submit_ms": 737.7198980000001,
+        "encode_ms": 819.5017429590225,
+        "mux_ms": 8.39187777042389,
+        "copy_ms": 89.38587498664856,
+        "drain_ms": 611.1764584779739,
+        "setup_ms": 206.37904200000003,
+        "wall_ms": 1383.333875,
+        "quality": 0.6
+      },
+      "output_bytes": 1180993,
+      "sha256": "aa455d121c2ff647aed460ed6c1b6228bdbb8fdb3fec52e64b38d9d0b2996473"
+    },
+    {
+      "workflow": "tideframe-react-compact-video",
+      "round": 5,
+      "load_before": [
+        13.42529296875,
+        15.97314453125,
+        13.4638671875
+      ],
+      "wall_ms": 1368.005208,
+      "max_rss_bytes": 80822272,
+      "metrics": {
+        "input_ms": 3.935412,
+        "draw_ms": 435.973825,
+        "submit_ms": 710.935701,
+        "encode_ms": 789.7843799591064,
+        "mux_ms": 8.080344796180725,
+        "copy_ms": 90.77121639251709,
+        "drain_ms": 576.8177078962326,
+        "setup_ms": 186.977,
+        "wall_ms": 1359.085417,
+        "quality": 0.55
+      },
+      "output_bytes": 1044537,
+      "sha256": "a03f5a1b79a20bd58925a66b04a202738147db004f8144b608a70c1ac8420bd8"
+    },
+    {
+      "workflow": "tideframe-react-x264-video",
+      "round": 5,
+      "load_before": [
+        13.42529296875,
+        15.97314453125,
+        13.4638671875
+      ],
+      "wall_ms": 2075.617542,
+      "max_rss_bytes": 428064768,
+      "metrics": {
+        "input_ms": 14.766098,
+        "draw_ms": 840.165996,
+        "submit_ms": 996.2425000000001,
+        "encode_ms": 1080.462459,
+        "setup_ms": 127.9955,
+        "wall_ms": 2064.9856670000004
       },
       "output_bytes": 1446243,
       "sha256": "1e2070678c1cd2311f88ba5ac761d192f2956e6da2802ce2f0ee41363a0e30c1"
@@ -1159,123 +1827,452 @@
       "workflow": "remotion-video",
       "round": 5,
       "load_before": [
-        9.17529296875,
-        9.4912109375,
-        21.3935546875
+        14.19189453125,
+        16.08935546875,
+        13.51953125
       ],
-      "wall_ms": 9370.894167,
-      "max_rss_bytes": 671285248,
+      "wall_ms": 8898.632334,
+      "max_rss_bytes": 669450240,
       "metrics": {},
       "output_bytes": 1359970,
       "sha256": "de5fb7b2861e03782c5262fe1de73d02ff12dccb96a7dc9fcb5ca76b999ec78d"
     },
     {
-      "workflow": "tideframe-video",
+      "workflow": "remotion-still-1280x720",
       "round": 5,
       "load_before": [
-        11.39306640625,
-        9.95263671875,
-        21.41796875
+        13.9150390625,
+        15.9697265625,
+        13.5068359375
       ],
-      "wall_ms": 1463.516916,
-      "max_rss_bytes": 74399744,
+      "wall_ms": 1791.534709,
+      "max_rss_bytes": 660520960,
+      "metrics": {},
+      "output_bytes": 51172,
+      "sha256": "c61ef91268659006066ccc580b3ad47a5d0d483e9cac19c476f22921bfd4cfff"
+    },
+    {
+      "workflow": "tideframe-still-1280x720",
+      "round": 5,
+      "load_before": [
+        13.9150390625,
+        15.9697265625,
+        13.5068359375
+      ],
+      "wall_ms": 20.868875,
+      "max_rss_bytes": 24510464,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "tideframe-react-still-1280x720",
+      "round": 5,
+      "load_before": [
+        13.9150390625,
+        15.9697265625,
+        13.5068359375
+      ],
+      "wall_ms": 198.976041,
+      "max_rss_bytes": 60293120,
+      "metrics": {},
+      "output_bytes": 55056,
+      "sha256": "6e52735a418b2722e611b170001101d827df33b7ffda0f3279dc73af3406fe6e"
+    },
+    {
+      "workflow": "remotion-still-1920x1080",
+      "round": 5,
+      "load_before": [
+        13.9150390625,
+        15.9697265625,
+        13.5068359375
+      ],
+      "wall_ms": 2532.607375,
+      "max_rss_bytes": 657195008,
+      "metrics": {},
+      "output_bytes": 89335,
+      "sha256": "52aa9dfaa3273ebd1f4d899052bbd90a4abd8948ff41873a4cfe414662ccb5ff"
+    },
+    {
+      "workflow": "tideframe-still-1920x1080",
+      "round": 5,
+      "load_before": [
+        13.28076171875,
+        15.80419921875,
+        13.46240234375
+      ],
+      "wall_ms": 30.914917,
+      "max_rss_bytes": 33980416,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "tideframe-react-still-1920x1080",
+      "round": 5,
+      "load_before": [
+        13.28076171875,
+        15.80419921875,
+        13.46240234375
+      ],
+      "wall_ms": 157.940584,
+      "max_rss_bytes": 60358656,
+      "metrics": {},
+      "output_bytes": 95068,
+      "sha256": "6330489545f7faa2b3a66b35b715b76421f333bcd39c6a1131d5fa8f21b68d2a"
+    },
+    {
+      "workflow": "remotion-still-3840x2160",
+      "round": 5,
+      "load_before": [
+        13.28076171875,
+        15.80419921875,
+        13.46240234375
+      ],
+      "wall_ms": 1900.211792,
+      "max_rss_bytes": 661307392,
+      "metrics": {},
+      "output_bytes": 238950,
+      "sha256": "0e34bfeeced17061c1b8b7ba08b9f6507261b56f9db161e9cc916ebb51f44b7d"
+    },
+    {
+      "workflow": "tideframe-still-3840x2160",
+      "round": 5,
+      "load_before": [
+        13.28076171875,
+        15.80419921875,
+        13.46240234375
+      ],
+      "wall_ms": 72.152792,
+      "max_rss_bytes": 84672512,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "tideframe-react-still-3840x2160",
+      "round": 5,
+      "load_before": [
+        13.28076171875,
+        15.80419921875,
+        13.46240234375
+      ],
+      "wall_ms": 198.952792,
+      "max_rss_bytes": 83230720,
+      "metrics": {},
+      "output_bytes": 263586,
+      "sha256": "ac31545ebfaa02415ea3419678486c07f0b028bd7e9bb60be26a8c58a59cb498"
+    },
+    {
+      "workflow": "tideframe-react-profile",
+      "round": 5,
+      "load_before": [
+        13.28076171875,
+        15.80419921875,
+        13.46240234375
+      ],
+      "wall_ms": 574.285458,
+      "max_rss_bytes": 81182720,
       "metrics": {
-        "draw_ms": 362.903448,
-        "submit_ms": 959.0850829999999,
-        "encode_ms": 1050.792088150978,
-        "mux_ms": 31.426421761512756,
-        "copy_ms": 76.96804130077362,
-        "drain_ms": 788.6834137439728,
-        "setup_ms": 3.191084,
-        "wall_ms": 1450.851292
-      },
-      "output_bytes": 7192189,
-      "sha256": "1c641ed303656ceb6885f90d81fd43b6a07f29a1264ed013c850668dc044fdd3"
+        "setup_ms": 126.787542,
+        "input_ms": 15.772088,
+        "draw_ms": 421.40716299999997,
+        "wall_ms": 566.780708
+      }
+    },
+    {
+      "workflow": "tideframe-profile",
+      "round": 5,
+      "load_before": [
+        13.28076171875,
+        15.80419921875,
+        13.46240234375
+      ],
+      "wall_ms": 348.064708,
+      "max_rss_bytes": 40058880,
+      "metrics": {
+        "draw_ms": 334.579858,
+        "draw_fps": 1613.9644604667146,
+        "scene_draw_ms": [
+          50.461379,
+          120.23513,
+          23.749589,
+          41.181506,
+          70.814583,
+          28.137671
+        ]
+      }
     }
   ],
   "notes": [
     "Fresh process for every measurement. Round 0 is the first invocation per task.",
     "No cache purge. Version checks precede timing. OS and bundler caches can be shared across tasks, prior sessions, and warm rounds.",
     "Wall time includes process startup and /usr/bin/time, excludes verification.",
+    "Video exports include project loading, drawing, encoding, muxing and process exit. First runs are separate from warm medians. No stage timers are added.",
+    "Compared with Remotion, speedup is reference wall time divided by workflow wall time. Size ratio is workflow bytes divided by reference bytes. Negative savings mean an increase.",
+    "JSX workflows use the same index.jsx. The JSON workflow draws the underlying scene directly. Only the x264 workflows match the reference encoder settings.",
     "RSS from macOS time -lp is not a sum of the process tree.",
-    "Profile FPS uses in-process draw time, excluding startup, encoding and muxing.",
+    "Layer profile FPS uses in-process draw time, excluding startup, encoding and muxing.",
+    "React profile wall time includes evaluating JSX and drawing all frames without encoding.",
+    "React input_ms is producer wait and parsing time. JavaScript can overlap drawing.",
     "Disk bytes use du -sk before timing excluding .cache. Executable sizes exclude dynamic libraries, system frameworks and external tools.",
     "node_modules includes its browser subtree. The Node executable is separate."
   ],
   "warm_medians": {
     "remotion-still-1280x720": {
-      "wall_ms": 2672.031041,
-      "max_rss_bytes": 657014784,
+      "wall_ms": 2194.808625,
+      "max_rss_bytes": 657604608,
       "output_bytes": 51172
     },
     "remotion-still-1920x1080": {
-      "wall_ms": 2557.364917,
-      "max_rss_bytes": 657227776,
+      "wall_ms": 1823.980541,
+      "max_rss_bytes": 657883136,
       "output_bytes": 89335
     },
     "remotion-still-3840x2160": {
-      "wall_ms": 2794.345292,
-      "max_rss_bytes": 657555456,
+      "wall_ms": 2012.012042,
+      "max_rss_bytes": 659210240,
       "output_bytes": 238950
     },
     "remotion-video": {
-      "wall_ms": 9179.418083,
-      "max_rss_bytes": 670531584,
+      "wall_ms": 8981.944792,
+      "max_rss_bytes": 667549696,
       "output_bytes": 1359970
     },
     "tideframe-compact-video": {
-      "wall_ms": 1419.837417,
-      "max_rss_bytes": 71090176,
-      "output_bytes": 1345771
+      "wall_ms": 1251.475583,
+      "max_rss_bytes": 71532544,
+      "output_bytes": 1044537
     },
     "tideframe-profile": {
-      "wall_ms": 427.816416,
-      "max_rss_bytes": 40026112,
-      "draw_ms": 413.463871,
-      "draw_fps": 1306.0391436232649,
+      "wall_ms": 348.064708,
+      "max_rss_bytes": 40239104,
+      "draw_ms": 334.579858,
+      "draw_fps": 1613.9644604667146,
       "scene_draw_ms": [
-        64.66228699999999,
-        138.382668,
-        30.854296,
-        51.890585,
-        91.489293,
-        44.014829
+        54.14704,
+        120.23513,
+        23.749589,
+        41.181506,
+        70.814583,
+        28.137671
       ],
       "scene_fps": [
-        1391.8468426580707,
-        650.3704640237172,
-        2916.9357810011284,
-        1734.4186811538161,
-        983.7216689388997,
-        2044.7654130384103
+        1662.1407190494624,
+        748.5333113541775,
+        3789.539263184723,
+        2185.4470305189907,
+        1270.9246625091332,
+        3198.558970996569
       ]
     },
+    "tideframe-react-compact-video": {
+      "wall_ms": 1370.999125,
+      "max_rss_bytes": 80822272,
+      "output_bytes": 1044537
+    },
+    "tideframe-react-profile": {
+      "wall_ms": 574.285458,
+      "max_rss_bytes": 81182720
+    },
+    "tideframe-react-still-1280x720": {
+      "wall_ms": 225.112042,
+      "max_rss_bytes": 60243968,
+      "output_bytes": 55056
+    },
+    "tideframe-react-still-1920x1080": {
+      "wall_ms": 157.940584,
+      "max_rss_bytes": 59932672,
+      "output_bytes": 95068
+    },
+    "tideframe-react-still-3840x2160": {
+      "wall_ms": 202.667208,
+      "max_rss_bytes": 83230720,
+      "output_bytes": 263586
+    },
+    "tideframe-react-video": {
+      "wall_ms": 1417.618667,
+      "max_rss_bytes": 80936960,
+      "output_bytes": 1180993
+    },
+    "tideframe-react-x264-video": {
+      "wall_ms": 1904.903292,
+      "max_rss_bytes": 431882240,
+      "output_bytes": 1446243
+    },
     "tideframe-still-1280x720": {
-      "wall_ms": 27.407375,
-      "max_rss_bytes": 24231936,
+      "wall_ms": 23.217917,
+      "max_rss_bytes": 24510464,
       "output_bytes": 55056
     },
     "tideframe-still-1920x1080": {
-      "wall_ms": 38.494625,
-      "max_rss_bytes": 33685504,
+      "wall_ms": 30.914917,
+      "max_rss_bytes": 33980416,
       "output_bytes": 95068
     },
     "tideframe-still-3840x2160": {
-      "wall_ms": 83.916875,
-      "max_rss_bytes": 84377600,
+      "wall_ms": 73.443917,
+      "max_rss_bytes": 84656128,
       "output_bytes": 263586
     },
     "tideframe-video": {
-      "wall_ms": 1463.516916,
-      "max_rss_bytes": 74874880,
-      "output_bytes": 7192189
+      "wall_ms": 1256.521292,
+      "max_rss_bytes": 71794688,
+      "output_bytes": 1180993
     },
     "tideframe-x264-video": {
-      "wall_ms": 1955.724,
-      "max_rss_bytes": 435404800,
+      "wall_ms": 1892.524167,
+      "max_rss_bytes": 435683328,
       "output_bytes": 1446243
     }
   },
-  "commit_at_end": "60a8b78d012163e9aae756dc56a261d0254fdd22",
+  "video_exports": {
+    "reference": "remotion-video",
+    "first_run": {
+      "tideframe-video": {
+        "input": "cinema.json",
+        "wall_ms": 1327.349916,
+        "output_bytes": 1180993,
+        "wall_speedup": 11.532185597396008,
+        "wall_ms_saved": 13979.895668000001,
+        "wall_time_saved_pct": 91.32861683889477,
+        "output_size_ratio": 0.8683963616844489,
+        "output_bytes_saved_pct": 13.160363831555111
+      },
+      "tideframe-compact-video": {
+        "input": "cinema.json",
+        "wall_ms": 1255.862541,
+        "output_bytes": 1044537,
+        "wall_speedup": 12.18863138621156,
+        "wall_ms_saved": 14051.383043,
+        "wall_time_saved_pct": 91.79563342007985,
+        "output_size_ratio": 0.7680588542394318,
+        "output_bytes_saved_pct": 23.194114576056823
+      },
+      "tideframe-x264-video": {
+        "input": "cinema.json",
+        "wall_ms": 1568.475458,
+        "output_bytes": 1446243,
+        "wall_speedup": 9.759314693720889,
+        "wall_ms_saved": 13738.770126,
+        "wall_time_saved_pct": 89.75337888588226,
+        "output_size_ratio": 1.0634374287668111,
+        "output_bytes_saved_pct": -6.343742876681113
+      },
+      "tideframe-react-video": {
+        "input": "index.jsx",
+        "wall_ms": 1607.735375,
+        "output_bytes": 1180993,
+        "wall_speedup": 9.52099818292547,
+        "wall_ms_saved": 13699.510209,
+        "wall_time_saved_pct": 89.49689958146033,
+        "output_size_ratio": 0.8683963616844489,
+        "output_bytes_saved_pct": 13.160363831555111
+      },
+      "tideframe-react-compact-video": {
+        "input": "index.jsx",
+        "wall_ms": 1395.881709,
+        "output_bytes": 1044537,
+        "wall_speedup": 10.966004845042352,
+        "wall_ms_saved": 13911.363875000001,
+        "wall_time_saved_pct": 90.88090864329598,
+        "output_size_ratio": 0.7680588542394318,
+        "output_bytes_saved_pct": 23.194114576056823
+      },
+      "tideframe-react-x264-video": {
+        "input": "index.jsx",
+        "wall_ms": 2027.707,
+        "output_bytes": 1446243,
+        "wall_speedup": 7.549042136758417,
+        "wall_ms_saved": 13279.538584,
+        "wall_time_saved_pct": 86.7532862860744,
+        "output_size_ratio": 1.0634374287668111,
+        "output_bytes_saved_pct": -6.343742876681113
+      },
+      "remotion-video": {
+        "input": "index.jsx",
+        "wall_ms": 15307.245584,
+        "output_bytes": 1359970,
+        "wall_speedup": 1.0,
+        "wall_ms_saved": 0.0,
+        "wall_time_saved_pct": 0.0,
+        "output_size_ratio": 1.0,
+        "output_bytes_saved_pct": 0.0
+      }
+    },
+    "warm_medians": {
+      "remotion-video": {
+        "input": "index.jsx",
+        "wall_ms": 8981.944792,
+        "output_bytes": 1359970,
+        "wall_speedup": 1.0,
+        "wall_ms_saved": 0.0,
+        "wall_time_saved_pct": 0.0,
+        "output_size_ratio": 1.0,
+        "output_bytes_saved_pct": 0.0
+      },
+      "tideframe-compact-video": {
+        "input": "cinema.json",
+        "wall_ms": 1251.475583,
+        "output_bytes": 1044537,
+        "wall_speedup": 7.177083527645622,
+        "wall_ms_saved": 7730.469209000001,
+        "wall_time_saved_pct": 86.0667638024823,
+        "output_size_ratio": 0.7680588542394318,
+        "output_bytes_saved_pct": 23.194114576056823
+      },
+      "tideframe-react-compact-video": {
+        "input": "index.jsx",
+        "wall_ms": 1370.999125,
+        "output_bytes": 1044537,
+        "wall_speedup": 6.551386232285159,
+        "wall_ms_saved": 7610.945667,
+        "wall_time_saved_pct": 84.73605486618982,
+        "output_size_ratio": 0.7680588542394318,
+        "output_bytes_saved_pct": 23.194114576056823
+      },
+      "tideframe-react-video": {
+        "input": "index.jsx",
+        "wall_ms": 1417.618667,
+        "output_bytes": 1180993,
+        "wall_speedup": 6.335938571553813,
+        "wall_ms_saved": 7564.3261250000005,
+        "wall_time_saved_pct": 84.21701869886087,
+        "output_size_ratio": 0.8683963616844489,
+        "output_bytes_saved_pct": 13.160363831555111
+      },
+      "tideframe-react-x264-video": {
+        "input": "index.jsx",
+        "wall_ms": 1904.903292,
+        "output_bytes": 1446243,
+        "wall_speedup": 4.715171016671223,
+        "wall_ms_saved": 7077.0415,
+        "wall_time_saved_pct": 78.7918614942206,
+        "output_size_ratio": 1.0634374287668111,
+        "output_bytes_saved_pct": -6.343742876681113
+      },
+      "tideframe-video": {
+        "input": "cinema.json",
+        "wall_ms": 1256.521292,
+        "output_bytes": 1180993,
+        "wall_speedup": 7.148263104800615,
+        "wall_ms_saved": 7725.423500000001,
+        "wall_time_saved_pct": 86.01058767229172,
+        "output_size_ratio": 0.8683963616844489,
+        "output_bytes_saved_pct": 13.160363831555111
+      },
+      "tideframe-x264-video": {
+        "input": "cinema.json",
+        "wall_ms": 1892.524167,
+        "output_bytes": 1446243,
+        "wall_speedup": 4.74601326028932,
+        "wall_ms_saved": 7089.420625000001,
+        "wall_time_saved_pct": 78.92968381763352,
+        "output_size_ratio": 1.0634374287668111,
+        "output_bytes_saved_pct": -6.343742876681113
+      }
+    }
+  },
+  "commit_at_end": "d6ff8d857520b99118cbd07d49a7a93e6df1927b",
   "dirty_at_end": false
 }

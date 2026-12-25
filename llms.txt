@@ -4,7 +4,7 @@
 
 ## Existing Remotion projects
 
-Keep the JSX or TSX editable. Tideframe 0.3.0 and later take a project folder or registration entry directly. Verify that `"$HOME/.local/bin/tideframe" --help` lists `inspect PROJECT`. Even inspection runs JavaScript. Use only trusted projects with Node and their dependencies installed.
+Keep the JSX or TSX editable. Tideframe 0.3.0 and later take a project folder or registration entry directly. The signed v0.2.0 installer handles JSON only. Use the [source build](https://github.com/matious89pl/tideframe-renderer#render-a-remotion-project) and verify that `"$HOME/.cargo/bin/tideframe" --help` lists `inspect PROJECT`. Even inspection runs JavaScript. Use only trusted projects with Node and their dependencies installed.
 
 - [Direct input guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/remotion.md) — source build, inspection, composition IDs, props, local audio and native limits
 - [React title card](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/benchmarks/remotion/title.tsx) — a standalone TSX entry with editable title props

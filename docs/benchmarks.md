@@ -1,102 +1,92 @@
-# Reproducing the Cinema benchmark
+# Rendering the same React project on Apple M4
 
-[Cinema](../fixtures/cinema.json) is an original 18-second motion study with six scenes, each 90 frames long. The input file is shared by the native renderer and an [SVG composition for Remotion](../benchmarks/remotion/index.jsx). Both animate the same geometry, colours, copy, masks and keyframes. This fixture uses system type, rectangles, circular masks and transforms. It has no recorded video, external fonts, audio or transitions. The results describe this workload.
+**4.72× faster with matching x264 settings** on this 18-second film. Tideframe 0.3.0 took 1.90 s from launch to finished MP4, against 8.98 s with Remotion 4.0.548. That saved 7.08 s per export. Tideframe’s default hardware path took 1.42 s and produced a file 13.2% smaller than the Remotion export.
 
-## Measured on Apple M4
+Both CLIs execute the original [Cinema JSX entry](../benchmarks/remotion/index.jsx). It uses React, Remotion, SVG and [JSON scene data](../fixtures/cinema.json) for six 90-frame studies of shapes, masks and system type. Tideframe evaluates the components in Node and draws with its native renderer. The benchmark requires `--engine native` and rejects browser fallback. A separate [standalone TSX example](remotion.md#example-with-no-scene-file) shows a project that uses no JSON scene data.
 
-Tested on 21 December 2026 on a 10-core Apple M4 with 32 GiB of unified memory, macOS 27.3 arm64. The renderer and main benchmark came from [60a8b78](https://github.com/matious89pl/tideframe-renderer/commit/60a8b78d012163e9aae756dc56a261d0254fdd22). Both used the same Cinema file. The reference ran Remotion 4.0.548 with Node 22.23.4, Chrome Headless Shell 158.0.8127.2 and four concurrent tabs. The software export used FFmpeg 8.1.1.
+[Raw runs and settings](../benchmarks/results/apple-m4.json) · [Frame comparisons](../benchmarks/results/quality.json) · [Startup runs](../benchmarks/results/startup.json) · [Measured code](https://github.com/matious89pl/tideframe-renderer/tree/d6ff8d857520b99118cbd07d49a7a93e6df1927b)
 
-### Silent MP4
+## Complete MP4 exports
 
-Each row includes process startup, scene setup, drawing, encoding and writing the finished movie. A smaller time is better. File sizes use decimal MB. The speed ratio divides the Remotion median by each workflow's median.
+![Time and file size for four exports from the same JSX](benchmark.svg)
 
-| Workflow | First run | Warm median | Warm range | Frames/s | MP4 | Speed ratio |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tideframe · VideoToolbox, 8 Mbps target | 1.41 s | **1.46 s** | 1.44–1.48 s | 369.0 | 7.19 MB | 6.27× |
-| Tideframe · VideoToolbox, 600 kbps target | 1.39 s | **1.42 s** | 1.40–1.46 s | 380.3 | 1.35 MB | 6.47× |
-| Tideframe · x264 | 1.35 s | **1.96 s** | 1.47–2.32 s | 276.1 | 1.45 MB | 4.69× |
-| Remotion · x264 | 8.30 s | **9.18 s** | 8.10–9.40 s | 58.8 | 1.36 MB | 1.00× |
+Each output is 540 silent frames, 1280 × 720 at 30 fps, H.264 4:2:0. The wall clock includes startup, project loading, drawing, encoding, muxing and exit. We timed one first invocation and five additional runs per workflow. Each command starts a fresh process and the order rotates. The comparisons use medians of all five warm runs. Ratios use unrounded times, and sizes use decimal MB.
 
-Use the last two rows to compare similar encoding settings. Both use medium at CRF 16. The FFmpeg builds and colour conversions can differ. The 600 kbps setting came within 1.1% of the reference file size for this motion study. Footage with fine detail or grain may need a higher bitrate. All five warm rounds are included, even when the first run was faster. The Mac also ran normal background services. Timing variation was most pronounced in the software exports.
+| Same JSX entry | First | Warm median | Warm range | Speedup | Time saved | MP4 | Size vs Remotion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Remotion · x264 | 15.31 s | 8.98 s | 8.62–9.10 s | 1.00× | — | 1.36 MB | — |
+| Tideframe · x264 | 2.03 s | 1.90 s | 1.64–2.08 s | **4.72×** | 78.8% | 1.45 MB | 6.3% larger |
+| Tideframe · VideoToolbox, default | 1.61 s | 1.42 s | 1.39–1.48 s | **6.34×** | 84.2% | 1.18 MB | 13.2% smaller |
+| Tideframe · VideoToolbox, compact | 1.40 s | 1.37 s | 1.36–1.51 s | **6.55×** | 84.7% | 1.04 MB | 23.2% smaller |
+
+**Matched software.** Both CLIs use libx264 at CRF 16 with the medium preset. Remotion runs four Chromium tabs. Tideframe uses local FFmpeg. Encoder builds, colour conversion and text rendering can still differ.
+
+**Hardware.** VideoToolbox uses quality 60 by default. `--quality 55` reduced output by another 11.6% compared with the Tideframe default on this clip. These two rows include the benefit of switching encoders. Check text edges, gradients and moving detail before choosing a lower quality setting.
+
+**Scope.** This is one Mac running one public motion study, with no recorded footage, audio, fonts to download or complex page layout. Other projects can have different bottlenecks. Projects that use the browser fallback can pay for both the native attempt and the browser render. First invocations can share OS or tool caches. We did not reboot the Mac or clear shared caches.
 
 ### Image agreement
 
-The first warm export of each workflow was paired with the first warm Remotion export. All 540 frames decoded and every presentation timestamp matched. Each score compares two compressed videos. It reflects differences in rendering and encoding. Remotion provides a compressed reference for this particular scene.
+We paired each first warm MP4 with the first warm Remotion export. FFmpeg converted each decoded stream to planar RGB before calculating structural similarity (SSIM) for every frame. The comparison includes both rendering and compression differences. A score of 1 indicates exact agreement on this metric.
 
-| Candidate | Mean RGB SSIM | Lowest RGB SSIM | Frame with lowest score |
+| Tideframe input | Mean RGB SSIM | Lowest frame score | Frame index |
 | --- | ---: | ---: | ---: |
-| Default hardware | 0.99179 | 0.98078 | 358 |
-| Hardware at 600 kbps | 0.98725 | 0.96570 | 355 |
-| Software x264 | 0.99575 | 0.99048 | 10 |
+| JSX · x264 | 0.99575 | 0.99048 | 10 |
+| JSX · VideoToolbox quality 60 | 0.98597 | 0.97133 | 355 |
+| JSX · VideoToolbox quality 55 | 0.98457 | 0.96828 | 355 |
 
-[Compare the six scene midpoints](comparison.webp) with Remotion on the left and Tideframe at the default settings on the right. Small differences remain around letterforms and coloured edges.
+[View all six scene midpoints](comparison.webp) with Remotion on the left and default Tideframe on the right. Small differences appear around glyphs and coloured edges. The [quality report](../benchmarks/results/quality.json) includes per-scene scores, both MP4 hashes and the separate JSON comparisons.
 
-### PNG and startup
+### PNG stills
 
-The main run measured a fresh CLI process at each resolution. The first 720p invocation populated the reference bundler cache, which later tasks could share. Each warm value is the median of five additional processes.
+All stills use frame 45 of the same JSX entry. The main run starts with video exports, so later stills can benefit from a populated project cache.
 
-| PNG size | Tideframe first | Tideframe warm | Remotion first | Remotion warm |
+| Frame size | Tideframe first | Tideframe warm | Remotion first | Remotion warm |
 | --- | ---: | ---: | ---: | ---: |
-| 1280 × 720 | 24.9 ms | 27.4 ms | 7,117.2 ms | 2,672.0 ms |
-| 1920 × 1080 | 27.2 ms | 38.5 ms | 1,966.4 ms | 2,557.4 ms |
-| 3840 × 2160 | 62.6 ms | 83.9 ms | 1,895.8 ms | 2,794.3 ms |
+| 1280 × 720 | 198.4 ms | 225.1 ms | 2,274.2 ms | 2,194.8 ms |
+| 1920 × 1080 | 174.9 ms | 157.9 ms | 2,345.0 ms | 1,824.0 ms |
+| 3840 × 2160 | 193.7 ms | 202.7 ms | 1,969.4 ms | 2,012.0 ms |
 
-**Fresh project test.** On five additional runs at 1920 × 1080, the median time was **368.6 ms** for Tideframe and **8,043.6 ms** for Remotion. Each pair used a new APFS copy of the binary, fixture, reference and installed dependencies including the browser, with an empty project bundler cache. This measures the first launch from a new path and includes any OS launch checks. Copying, compilation, package installation and verification are outside the timer. OS and filesystem caches stay intact. The installed Node executable is shared across runs. All five pairs count.
+A [separate startup test](../scripts/bench-startup) used a fresh APFS copy for each of five rounds. Each copy included installed dependencies and Chrome Headless Shell, with the project’s bundler cache removed. Median time to a 1080p PNG was 419.7 ms from JSX in Tideframe and 8,112.2 ms in Remotion. Only the temporary copy’s cache is removed. OS caches remain available.
 
-### Drawing and memory
+### Direct JSON input
 
-- The isolated drawing test took **413.5 ms** for 540 frames, or **1,306 frames/s**. The complete default export averaged **369 frames/s** using its median wall time. These measure different work.
-- During the default MP4 export, median time spent drawing was 387 ms. Median encoding time was 1,003 ms, including 758 ms of final drain. Median muxing time was 27 ms. The timers overlap.
-- The release executable was **790,848 bytes** (772.3 KiB). The optional reference installation occupied 696.8 MiB on disk, including 459.2 MiB for its browser. The executable relies on Apple system frameworks. The reference also needs Node and its libraries. These are different kinds of footprint.
-- Median peak RSS reported by macOS was **71.4 MiB** for the default hardware export, 67.8 MiB for hardware at 600 kbps, 415.2 MiB for the software export and 639.5 MiB for Remotion. The tool reports a high-water mark without summing concurrent processes, so these numbers cannot establish total memory savings across process trees.
+Tideframe can also render the underlying [Cinema scene](../fixtures/cinema.json) directly, without Node. These measurements are separate from the same-JSX speedups above.
 
-[All 66 main measurements](../benchmarks/results/apple-m4.json) · [10 fresh-project measurements](../benchmarks/results/startup.json) · [Frame agreement and video hashes](../benchmarks/results/quality.json)
+| JSON path | Warm median | MP4 |
+| --- | ---: | ---: |
+| x264 · CRF 16, medium | 1.89 s | 1.45 MB |
+| VideoToolbox · quality 60 | 1.26 s | 1.18 MB |
+| VideoToolbox · quality 55 | 1.25 s | 1.04 MB |
 
-## Running it
+### What the timer covers
 
-Build on an Apple Silicon Mac with a stable Rust toolchain, Apple command line tools, Python 3 and ffprobe. Close other builds and renders. Use the same power mode and keep the machine on the same display and power setup throughout.
+The [harness](../scripts/bench) wraps each command in macOS `/usr/bin/time -lp`. It checks the result outside the timer. Every movie must decode with exactly one silent H.264 stream and a presentation timestamp of `frame / 30` at each frame. The report records arguments as settings, input hashes, output hashes, tool versions, system load, elapsed time and peak resident memory. The reported memory is a single high-water reading and omits the total across child processes.
+
+The separate `profile` command skips encoding. For JSX, the median outer time to evaluate and draw all frames was 574 ms. The median internal draw timer alone was 421 ms. Drawing, producer work and encoding can overlap. Adding these timers would misstate elapsed time. The speedups above use the external wall clock for complete exports.
+
+## Reproduce the measurements
+
+The measured machine was a 10-core Apple M4 with 32 GB of memory on macOS 27.3. The release build used stable Rust. Other versions were Node 22.23.4, React 19.3.1, Remotion 4.0.548, Chrome Headless Shell 158.0.8127.2 and FFmpeg / ffprobe 8.1.1.
+
+Use an Apple Silicon Mac with Apple command line tools, stable Rust, Python 3, a compatible Node installation, FFmpeg with libx264 and ffprobe. Start with a clean checkout and default worker settings. The demo and benchmark dependencies have their own licences.
 
 ```sh
-./scripts/cargo build --locked --release
-./scripts/bench
-```
-
-The default run measures the native workflows only. For the complete comparison, install FFmpeg with libx264 and Node 22.13 or later in the 22.x series. The optional reference uses Remotion 4.0.548. Run these commands from the repository root.
-
-```sh
+./scripts/cargo build --release --locked
 (
-  cd benchmarks/remotion
-  npm ci --no-audit --no-fund
+  cd benchmarks/remotion &&
+  npm ci --no-audit --no-fund &&
   node node_modules/.bin/remotion browser ensure
 )
-./scripts/bench --remotion --x264 --compact --warm 5
+./scripts/bench --warm 5 --react --remotion --x264 --compact
 ```
 
-The benchmark writes a new directory under `build/bench/`. It contains the exact CLI logs, PNGs, MP4s and a machine-readable `summary.json`. Keep raw logs local, as they can contain absolute paths. Each output is decoded and checked with ffprobe outside the timer. A missing frame, wrong size, wrong format or failed invocation stops the run. The report includes fixture and binary fingerprints, host configuration, tool versions, per-run load averages, resident memory and first-run and warm timings.
+The benchmark prints a new directory under `build/bench/`. It contains logs, PNGs, MP4s and `summary.json`. To run just the movie commands, append `--video-only`. The files in `benchmarks/results/` are the recorded run, separate from local output.
 
-The [supplementary startup test](../scripts/bench-startup) uses the same installed tools and requires an APFS checkout. Run `./scripts/bench-startup` separately. It alternates which renderer goes first, removes only the copied project's bundler cache and writes its own report under `build/bench/`. The startup harness is included alongside the results and its SHA-256 digest is recorded with them.
-
-## Checking the pictures
-
-Run the following on the result directory after the measurements have finished. Substitute the path printed by the benchmark for `DIR`. You can also compare a different round by replacing both indices. This comparison uses FFmpeg and ffprobe outside the timer.
+Use the directory printed by the main benchmark in place of `DIR` below. `--run` checks the first warm movie hashes against the timed results, verifies every timestamp and writes `quality.json`, per-frame scores and contact sheets under `build/comparisons/`. The two-file form compares any other pair of Cinema exports. The supplementary startup test requires APFS.
 
 ```sh
-./scripts/compare DIR/remotion-video-1.mp4 DIR/tideframe-video-1.mp4
-./scripts/compare DIR/remotion-video-1.mp4 DIR/tideframe-compact-video-1.mp4
-./scripts/compare DIR/remotion-video-1.mp4 DIR/tideframe-x264-video-1.mp4
+./scripts/compare --run DIR
+./scripts/compare DIR/remotion-video-2.mp4 DIR/tideframe-react-video-2.mp4
+./scripts/bench-startup
 ```
-
-The check verifies all 540 timestamps, decodes the pair in planar RGB and records mean and minimum structural similarity (SSIM) across the frames. One is an exact match. Each run also writes a side-by-side contact sheet of the six scene midpoints, a file with every score, and `quality.json` with both MP4 hashes. Inspect text edges, colour, geometry and motion as well as the scores. Different text rasterisers and lossy video encoders can produce visible differences.
-
-## Interpreting the measurements
-
-- **Stills** sample frame 45 at 1280×720, 1920×1080 and 3840×2160. The wall clock starts before spawning the CLI and stops after exit. It includes parsing, asset setup and PNG output.
-- **Drawing** uses `profile`. This measures the actual calls to draw 540 frames into memory. It excludes process startup, scene setup, compression and file writing. Each scene's median measures 90 draws. There is no equivalent isolated browser draw measurement in this test.
-- **MP4** covers a complete 540-frame, silent 1280×720 export. All paths produce H.264, 4:2:0, 30 fps with a duration of exactly 18 seconds. Remotion uses four concurrent tabs and libx264, preset medium, CRF 16. Tideframe offers the same software codec settings and a separate default hardware path with an 8 Mbps target. The additional `--compact` hardware run targets 600 kbps, chosen after an untimed export to approximate the browser output size for this particular fixture. Output size, colour conversion and encoder implementations differ. Compare wall time against wall time.
-- **Sampling** starts a fresh process for every measurement and rotates the order of workflows. Round zero is the first invocation per task. It may already benefit from OS, browser or bundler caches. No cache purge or machine reboot is performed. Warm medians exclude round zero. End-to-end throughput is the frame count divided by median elapsed seconds. Speedup is the reference median divided by the corresponding Tideframe median.
-- **Memory** is the high-water RSS from macOS `/usr/bin/time -lp`. It does not sum concurrent child processes. Browser and software encoder processes can use additional memory. The native executable size omits OS frameworks. The optional reference dependency directory includes its browser and excludes the bundler cache. Node itself is measured separately.
-- **Stage timings** come from the Rust caller. `draw_ms` covers scene sampling. `submit_ms` includes frame submission and backpressure. Hardware `encode_ms` includes setup, pixel copies, submission and draining, with `copy_ms` and `drain_ms` as subsets. `mux_ms` covers writer setup, appends and finalisation. Software encoding includes FFmpeg muxing. These timers can overlap. Use external wall time for comparisons.
-
-## Comparison with other projects
-
-For context, [ZeroChrome](https://github.com/codejunkie99/zerochrome#verified-benchmarks-linux-x86-64-4-cores) reports 47.83 ms for a cold 1080p still and 22.35 frames/s for its 720p MP4, with drawing alone at 150.65 frames/s. Its published test uses a different scene, engine, startup procedure and four-core x86-64 Linux host. The values describe separate experiments. Only the local Remotion comparisons above support speed ratios.

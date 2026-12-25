@@ -1,35 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="418" viewBox="0 0 1000 418" role="img" aria-labelledby="heading desc">
-<title id="heading">Time to export an 18-second film on an Apple M4</title>
-<desc id="desc">Tideframe · default 1.46 seconds, 7.19 megabytes. Tideframe · 600 kbps 1.42 seconds, 1.35 megabytes. Tideframe · x264 1.96 seconds, 1.45 megabytes. Remotion · x264 9.18 seconds, 1.36 megabytes.</desc>
-<rect width="1000" height="418" rx="20" fill="#0D172B"/>
-<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
-<text x="40" y="56" font-size="34" font-weight="700" fill="#FFF5DF" text-anchor="start">Time to export an 18-second film</text>
-<text x="960" y="54" font-size="19" font-weight="700" fill="#85C6FF" text-anchor="end">APPLE M4</text>
-<text x="40" y="94" font-size="20" font-weight="500" fill="#BECBDC" text-anchor="start">540 frames  /  1280 × 720  /  H.264  /  Median of five warm runs</text>
-<text x="40" y="148" font-size="16" font-weight="650" fill="#BECBDC" text-anchor="start">RENDERER</text>
-<text x="340" y="148" font-size="16" font-weight="650" fill="#BECBDC" text-anchor="start">SHORTER IS FASTER</text>
-<text x="807" y="148" font-size="16" font-weight="650" fill="#BECBDC" text-anchor="end">TIME</text>
-<text x="960" y="148" font-size="16" font-weight="650" fill="#BECBDC" text-anchor="end">FILE SIZE</text>
-<path d="M40 162H960" stroke="#435068"/>
-<text x="40" y="202" font-size="23" font-weight="570" fill="#FFF5DF" text-anchor="start">Tideframe · default</text>
-<rect x="340" y="184" width="340" height="18" rx="4" fill="#24324A"/>
-<rect x="340" y="184" width="54.21" height="18" rx="4" fill="#82C8FF"/>
-<text x="807" y="202" font-size="24" font-weight="700" fill="#FFF5DF" text-anchor="end">1.46 s</text>
-<text x="960" y="202" font-size="22" font-weight="500" fill="#D6E0EE" text-anchor="end">7.19 MB</text>
-<text x="40" y="259" font-size="23" font-weight="570" fill="#FFF5DF" text-anchor="start">Tideframe · 600 kbps</text>
-<rect x="340" y="241" width="340" height="18" rx="4" fill="#24324A"/>
-<rect x="340" y="241" width="52.59" height="18" rx="4" fill="#82C8FF"/>
-<text x="807" y="259" font-size="24" font-weight="700" fill="#FFF5DF" text-anchor="end">1.42 s</text>
-<text x="960" y="259" font-size="22" font-weight="500" fill="#D6E0EE" text-anchor="end">1.35 MB</text>
-<text x="40" y="316" font-size="23" font-weight="570" fill="#FFF5DF" text-anchor="start">Tideframe · x264</text>
-<rect x="340" y="298" width="340" height="18" rx="4" fill="#24324A"/>
-<rect x="340" y="298" width="72.44" height="18" rx="4" fill="#82C8FF"/>
-<text x="807" y="316" font-size="24" font-weight="700" fill="#FFF5DF" text-anchor="end">1.96 s</text>
-<text x="960" y="316" font-size="22" font-weight="500" fill="#D6E0EE" text-anchor="end">1.45 MB</text>
-<text x="40" y="373" font-size="23" font-weight="570" fill="#FFF5DF" text-anchor="start">Remotion · x264</text>
-<rect x="340" y="355" width="340" height="18" rx="4" fill="#24324A"/>
-<rect x="340" y="355" width="340.00" height="18" rx="4" fill="#FF845B"/>
-<text x="807" y="373" font-size="24" font-weight="700" fill="#FFF5DF" text-anchor="end">9.18 s</text>
-<text x="960" y="373" font-size="22" font-weight="500" fill="#D6E0EE" text-anchor="end">1.36 MB</text>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1064" height="466" viewBox="0 0 1064 466" role="img" aria-labelledby="heading desc">
+<title id="heading">Full export of the same React composition on Apple M4</title>
+<desc id="desc">Remotion took 8.98 seconds. Tideframe took 1.90 seconds with matched x264 settings, 1.42 seconds with its default hardware encoder and 1.37 seconds at quality 55.</desc>
+<rect width="1064" height="466" rx="20" fill="#10131b"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" fill="#f6f7fb">
+<text x="40" y="56" font-size="35" font-weight="650" fill="#f6f7fb" text-anchor="start">One JSX entry, four complete exports</text>
+<text x="1024" y="54" font-size="18" font-weight="650" fill="#dfff56" text-anchor="end">APPLE M4</text>
+<text x="40" y="94" font-size="20" font-weight="500" fill="#c1c7d6" text-anchor="start">Cinema    /    18 seconds    /    1280 × 720    /    540 frames    /    Median of five warm runs</text>
+<text x="40" y="146" font-size="15" font-weight="600" fill="#a2acc3" text-anchor="start">RENDERER AND ENCODER</text>
+<text x="346" y="146" font-size="15" font-weight="600" fill="#a2acc3" text-anchor="start">ELAPSED TIME</text>
+<text x="750" y="146" font-size="15" font-weight="600" fill="#a2acc3" text-anchor="end">TIME</text>
+<text x="880" y="146" font-size="15" font-weight="600" fill="#a2acc3" text-anchor="end">SPEEDUP</text>
+<text x="1024" y="146" font-size="15" font-weight="600" fill="#a2acc3" text-anchor="end">MP4 SIZE</text>
+<path d="M40 161H1024" stroke="#363e50"/>
+<text x="40" y="204" font-size="23" font-weight="570" fill="#f6f7fb" text-anchor="start">Remotion · x264</text>
+<rect x="346" y="187" width="282" height="17" rx="4" fill="#282e3b"/>
+<rect x="346" y="187" width="282.00" height="17" rx="4" fill="#b4c1db"/>
+<text x="750" y="204" font-size="23" font-weight="650" fill="#f6f7fb" text-anchor="end">8.98 s</text>
+<text x="880" y="204" font-size="23" font-weight="650" fill="#b4c1db" text-anchor="end">1.00×</text>
+<text x="1024" y="204" font-size="22" font-weight="500" fill="#d9dfee" text-anchor="end">1.36 MB</text>
+<text x="40" y="260" font-size="23" font-weight="570" fill="#f6f7fb" text-anchor="start">Tideframe · x264</text>
+<rect x="346" y="243" width="282" height="17" rx="4" fill="#282e3b"/>
+<rect x="346" y="243" width="59.81" height="17" rx="4" fill="#dfff56"/>
+<text x="750" y="260" font-size="23" font-weight="650" fill="#f6f7fb" text-anchor="end">1.90 s</text>
+<text x="880" y="260" font-size="23" font-weight="650" fill="#dfff56" text-anchor="end">4.72×</text>
+<text x="1024" y="260" font-size="22" font-weight="500" fill="#d9dfee" text-anchor="end">1.45 MB</text>
+<text x="40" y="316" font-size="23" font-weight="570" fill="#f6f7fb" text-anchor="start">Tideframe · hardware</text>
+<rect x="346" y="299" width="282" height="17" rx="4" fill="#282e3b"/>
+<rect x="346" y="299" width="44.51" height="17" rx="4" fill="#dfff56"/>
+<text x="750" y="316" font-size="23" font-weight="650" fill="#f6f7fb" text-anchor="end">1.42 s</text>
+<text x="880" y="316" font-size="23" font-weight="650" fill="#dfff56" text-anchor="end">6.34×</text>
+<text x="1024" y="316" font-size="22" font-weight="500" fill="#d9dfee" text-anchor="end">1.18 MB</text>
+<text x="40" y="372" font-size="23" font-weight="570" fill="#f6f7fb" text-anchor="start">Tideframe · compact</text>
+<rect x="346" y="355" width="282" height="17" rx="4" fill="#282e3b"/>
+<rect x="346" y="355" width="43.04" height="17" rx="4" fill="#dfff56"/>
+<text x="750" y="372" font-size="23" font-weight="650" fill="#f6f7fb" text-anchor="end">1.37 s</text>
+<text x="880" y="372" font-size="23" font-weight="650" fill="#dfff56" text-anchor="end">6.55×</text>
+<text x="1024" y="372" font-size="22" font-weight="500" fill="#d9dfee" text-anchor="end">1.04 MB</text>
+<path d="M40 399H1024" stroke="#363e50"/>
+<text x="40" y="437" font-size="19" font-weight="500" fill="#c1c7d6" text-anchor="start">x264 uses CRF 16, medium. Hardware uses VideoToolbox at quality 60, or 55 for compact.</text>
+</g></svg>

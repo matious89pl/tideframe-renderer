@@ -7,3 +7,14 @@ cd "$(dirname "$0")/.."
 for file in fixtures/*.json; do
   ./scripts/cargo run --quiet --locked -- inspect "$file" --json
 done
+# Preserve the standalone Rust build on machines without a JS toolchain.
+if command -v node >/dev/null; then
+  node scripts/test-svg.cjs
+  if [[ -d benchmarks/remotion/node_modules/remotion ]]; then
+    node --test scripts/test-react.cjs scripts/test-config.cjs scripts/test-measurement.cjs
+  else
+    echo "React integration tests skipped (install benchmarks/remotion dependencies)"
+  fi
+else
+  echo "JS tests skipped (Node.js unavailable)"
+fi

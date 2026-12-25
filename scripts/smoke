@@ -133,6 +133,35 @@ def demo(binary, work):
            stream["nb_read_frames"]) == ("h264", 1080, 1080, "120"), "incorrect demo video")
 
 
+def parallel(binary, work):
+    # A dozen distinct translucent fills exercise Core Graphics edge coverage.
+    # Invisible padding selects the dense worker path without changing pixels.
+    paint = [dict(type="rect", x=73, y=49, width=170-i*10, height=170-i*10,
+                  radius=85-i*5, colour="#f19461", keys=[dict(at=0, opacity=.01+i*.05)])
+             for i in range(12)]
+    paint.append(dict(type="rect", x=12, y=65, width=19, height=40, colour="#1571ff",
+                      keys=[dict(at=0), dict(at=3, dx=165, rotate=80, opacity=.3)]))
+    hashes = []
+    for dense in (False, True):
+        layers = paint + [dict(paint[0], start=10)] * (128 if dense else 0)
+        scene = dict(kind="layers", duration=3, layers=layers)
+        path = work / "animation.json"
+        path.write_text(json.dumps(dict(id="motion", theme="dark", width=W, height=H, fps=FPS,
+                                        transitionFrames=4, scenes=[scene, scene])))
+        movie = work / "animation.mp4"
+        report = json.loads(run(binary, "render", path, movie, "--encoder", "x264", "--size", "288x192"))
+        check(report["frames"] == 44, "unexpected vector frame count")
+        if dense and (os.cpu_count() or 1) > 1 and os.environ.get("TIDEFRAME_WORKERS") not in ("0", "1"):
+            check(1 < report["workers"] <= 6, "expected bounded parallel drawing")
+            profile = json.loads(run(binary, "profile", path, native_only=True))
+            check(profile["workers"] == report["workers"] and profile["frames"] == 44,
+                  "profile and export used inconsistent schedules")
+        else:
+            check(report["workers"] == 1, "small scene should draw locally")
+        hashes.append(run(*FFMPEG, "-i", movie, "-map", "0:v", "-f", "framehash", "-"))
+    check(hashes[0] == hashes[1], "parallel and serial frames differ")
+
+
 def smoke(binary, work):
     assets, jobs, out = work / "assets", work / "jobs", work / "out"
     assets.mkdir()
@@ -189,6 +218,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory(prefix="smoke-", dir=ROOT / "build") as directory:
             smoke(args.binary.resolve(), Path(directory))
             demo(args.binary.resolve(), Path(directory))
+            parallel(args.binary.resolve(), Path(directory))
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
         raise SystemExit(f"smoke: {error}")
-    print("Passed standalone demo, media playback, compositing, both encoders, audio, PTS, batch reuse and file safety.")
+    print("Passed standalone demo, parallel drawing, media playback, compositing, both encoders, audio, PTS, batch reuse and file safety.")

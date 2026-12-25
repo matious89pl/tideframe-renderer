@@ -7,6 +7,8 @@ use std::{cell::OnceCell, path::Component};
 #[derive(Deserialize)]
 pub(super) struct Layers {
     layers: Vec<Layer>,
+    #[serde(skip)]
+    changing: OnceCell<Vec<usize>>,
 }
 
 #[derive(Deserialize)]
@@ -269,19 +271,82 @@ impl Layer {
         ]
     }
 
-    fn draw(&self, c: &mut Canvas, t: Theme, seconds: f64) -> Result<(), String> {
+    fn visible_pose(&self, seconds: f64) -> Option<[f64; 5]> {
         if seconds < self.start || self.end.is_some_and(|end| seconds >= end) {
-            return Ok(());
+            return None;
         }
-        let [dx, dy, degrees, scale, opacity] = self.pose(seconds);
-        if opacity <= 0. || scale <= 0. {
+        let pose = self.pose(seconds);
+        (pose[3] > 0. && pose[4] > 0.).then_some(pose)
+    }
+
+    fn opaque_background(&self, [w, h]: [f64; 2]) -> Option<u32> {
+        if let Content::Rect {
+            width,
+            height,
+            radius,
+            colour,
+            stroke: None,
+        } = &self.content
+            && *radius == 0.
+            && *width == w
+            && *height == h
+            && self.x == w * 0.5
+            && self.y == h * 0.5
+            && self.start == 0.
+            && self.end.is_none()
+            && self.clip.is_none()
+            && self.keys.is_empty()
+        {
+            Some(colour.0)
+        } else {
+            None
+        }
+    }
+
+    fn draw(
+        &self,
+        c: &mut Canvas,
+        t: Theme,
+        seconds: f64,
+        design: [f64; 2],
+        margin: f64,
+    ) -> Result<(), String> {
+        let Some([dx, dy, degrees, scale, opacity]) = self.visible_pose(seconds) else {
             return Ok(());
+        };
+        // Conservative bounds include the stroke and a margin for antialiasing.
+        // A rotated rectangle fits inside its circumscribed circle.
+        if let Content::Rect {
+            width,
+            height,
+            stroke,
+            ..
+        } = &self.content
+        {
+            let half = scale * 0.5;
+            let (w, h) = if degrees == 0. {
+                (*width, *height)
+            } else {
+                let diameter = width.hypot(*height);
+                (diameter, diameter)
+            };
+            let pad = stroke.unwrap_or(0.) * scale + margin;
+            let (x, y) = (self.x + dx, self.y + dy);
+            if x + half * w < -pad
+                || x - half * w > design[0] + pad
+                || y + half * h < -pad
+                || y - half * h > design[1] + pad
+            {
+                return Ok(());
+            }
         }
         c.group(|c| {
             if let Some(clip) = self.clip {
                 c.clip(clip);
             }
-            c.alpha(opacity);
+            if opacity < 1. {
+                c.alpha(opacity);
+            }
             c.transform(self.x + dx, self.y + dy, scale, degrees.to_radians());
             match &self.content {
                 Content::Rect {
@@ -450,16 +515,54 @@ impl Layers {
         Ok(())
     }
 
-    pub(super) fn draw(
-        &self,
-        c: &mut Canvas,
-        t: Theme,
-        frame: u32,
-        fps: u32,
-    ) -> Result<(), String> {
-        let seconds = frame as f64 / fps as f64;
-        for layer in &self.layers {
-            layer.draw(c, t, seconds)?;
+    /// Fixed layers never need a per-frame comparison. A visible video can
+    /// change even during a hold, so always sample its decoder.
+    pub(super) fn unchanged(&self, previous: u32, next: u32, fps: u32) -> bool {
+        let changing = self.changing.get_or_init(|| {
+            self.layers
+                .iter()
+                .enumerate()
+                .filter_map(|(i, layer)| {
+                    (layer.start > 0.
+                        || layer.end.is_some()
+                        || layer.keys.len() > 1
+                        || matches!(layer.content, Content::Video { .. }))
+                    .then_some(i)
+                })
+                .collect()
+        });
+        let before = previous as f64 / fps as f64;
+        let after = next as f64 / fps as f64;
+        changing.iter().all(|&i| {
+            let layer = &self.layers[i];
+            let pose = layer.visible_pose(after);
+            (pose.is_none() || !matches!(layer.content, Content::Video { .. }))
+                && pose == layer.visible_pose(before)
+        })
+    }
+
+    pub(super) fn paint(&self, c: &mut Canvas, t: Theme, timing: SceneFrame) -> Result<(), String> {
+        let [w, h] = timing.output;
+        let [dw, dh] = timing.design;
+        let mut layers = self.layers.as_slice();
+        // Combine two opaque, edge-to-edge fills only at the authored size.
+        // A resized canvas can leave margins or partially covered edge pixels.
+        let mut bg = t.bg;
+        if timing.output == timing.design
+            && let Some(colour) = layers[0].opaque_background(timing.output)
+        {
+            bg = colour;
+            layers = &layers[1..];
+        }
+        c.fill([0., 0., w, h], 0., bg);
+        let scale = (w / dw).min(h / dh);
+        if timing.output != timing.design {
+            c.transform((w - dw * scale) / 2., (h - dh * scale) / 2., scale, 0.);
+            c.clip([0., 0., dw, dh]);
+        }
+        let seconds = timing.local as f64 / timing.fps as f64;
+        for layer in layers {
+            layer.draw(c, t, seconds, timing.design, 2. / scale)?;
         }
         Ok(())
     }
@@ -505,6 +608,54 @@ mod tests {
         assert_eq!(layer.pose(2.9), [50., 0., 0., 2., 1.]);
         assert_eq!(layer.pose(3.), [0., 7., 0., 1., 1.]);
         assert_eq!(layer.pose(3.), layer.pose(30.));
+    }
+
+    #[test]
+    fn reuse_respects_visibility_and_always_samples_visible_video() {
+        let scene: Layers = serde_json::from_value(json!({"layers":[
+            {"type":"text","x":2,"y":1,"text":"fixed","size":12,"keys":[{"at":1,"dx":3}]},
+            {"type":"rect","x":4,"y":4,"width":4,"height":4,"colour":"#ffffff",
+             "keys":[{"at":0,"opacity":0},{"at":1,"opacity":0,"dy":4},
+                     {"at":2,"ease":"hold"},{"at":3,"dx":1}]},
+            {"type":"video","file":"source.mp4","width":8,"height":8,"x":4,"y":4,
+             "start":4,"end":5}
+        ]}))
+        .unwrap();
+        scene.validate().unwrap();
+        assert!(scene.unchanged(0, 19, 10)); // Moving but invisible.
+        assert!(!scene.unchanged(19, 20, 10));
+        assert!(!scene.unchanged(20, 21, 10));
+        assert!(scene.unchanged(30, 39, 10));
+        assert!(!scene.unchanged(39, 40, 10));
+        assert!(!scene.unchanged(40, 41, 10));
+        assert!(!scene.unchanged(49, 50, 10));
+        assert!(scene.unchanged(50, 51, 10));
+        assert_eq!(scene.changing.get().unwrap(), &[1, 2]);
+    }
+
+    #[test]
+    fn background_requires_an_opaque_full_canvas_fill() {
+        let base = json!({"type":"rect","x":4,"y":3,"width":8,"height":6,"colour":"#010203"});
+        let background = |value| {
+            serde_json::from_value::<Layer>(value)
+                .unwrap()
+                .opaque_background([8., 6.])
+        };
+        assert_eq!(background(base.clone()), Some(0x010203));
+        for (name, value) in [
+            ("width", json!(7)),
+            ("y", json!(3.1)),
+            ("start", json!(0.1)),
+            ("end", json!(1)),
+            ("clip", json!([1, 1, 2, 2])),
+            ("keys", json!([{"at":0,"opacity":0.9}])),
+            ("radius", json!(1)),
+            ("stroke", json!(1)),
+        ] {
+            let mut layer = base.clone();
+            layer[name] = value;
+            assert_eq!(background(layer), None, "{name}");
+        }
     }
 
     #[test]
@@ -568,7 +719,20 @@ mod tests {
         let mut c = Canvas::new(8, 8).unwrap();
         let t = Theme::get("light").unwrap();
         for (frame, expected) in [(0, 255), (15, 0), (29, 0), (30, 255), (16, 0)] {
-            scene.draw(&mut c, t, frame, 30).unwrap();
+            scene
+                .paint(
+                    &mut c,
+                    t,
+                    SceneFrame {
+                        local: frame,
+                        fps: 30,
+                        duration: 2.,
+                        movie_seconds: 2.,
+                        output: [8., 8.],
+                        design: [8., 8.],
+                    },
+                )
+                .unwrap();
             let bgra = c.pixels();
             assert_eq!(bgra[4 * (8 * 4 + 2)], expected);
             assert_eq!(bgra[4 * (8 * 4 + 6)], 255);

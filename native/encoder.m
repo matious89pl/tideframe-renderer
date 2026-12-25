@@ -40,6 +40,7 @@ static bool sameH264(CMFormatDescriptionRef a, CMFormatDescriptionRef b) {
 @public
     NSMutableArray *ready;
     NSString *failure;
+    dispatch_semaphore_t waiter;
 }
 @end
 @implementation TFEncodedSamples
@@ -59,6 +60,10 @@ static void receiveSample(void *ctx, void *frame, OSStatus status,
             } else {
                 [queue->ready addObject:(__bridge id)sample];
             }
+            if (queue->waiter) {
+                dispatch_semaphore_signal(queue->waiter);
+                queue->waiter = nil;
+            }
         }
     }
 }
@@ -74,6 +79,7 @@ static void receiveSample(void *ctx, void *frame, OSStatus status,
     int32_t _fps;
     size_t _width, _height;
     int64_t _submitted, _written;
+    BOOL _needsFlush;
 @public
     double encodeMs, muxMs, copyMs, drainMs;
 }
@@ -82,7 +88,7 @@ static void receiveSample(void *ctx, void *frame, OSStatus status,
 @implementation TFMovie
 
 - (NSString *)open:(const char *)path width:(int32_t)w height:(int32_t)h
-               fps:(int32_t)fps bitrate:(uint32_t)bitrate {
+               fps:(int32_t)fps bitrate:(uint32_t)bitrate quality:(double)quality {
     _destination = [NSURL fileURLWithFileSystemRepresentation:path isDirectory:NO relativeToURL:nil];
     NSString *filename = [NSString stringWithFormat:@".tideframe-%@.mp4", NSUUID.UUID.UUIDString];
     _temp = [[_destination URLByDeletingLastPathComponent] URLByAppendingPathComponent:filename];
@@ -105,17 +111,24 @@ static void receiveSample(void *ctx, void *frame, OSStatus status,
         receiveSample, (__bridge void *)_queue, &_codec);
     if (rc) return statusError(@"Hardware H.264 session creation", rc);
 
-    NSDictionary *settings = @{
+    // Select one rate-control mode. In quality mode a simple hold can use
+    // fewer bytes while an intricate transition can spend more.
+    NSMutableDictionary *settings = [@{
         (__bridge id)kVTCompressionPropertyKey_ProfileLevel: (__bridge id)kVTProfileLevel_H264_High_AutoLevel,
         (__bridge id)kVTCompressionPropertyKey_RealTime: @NO,
         (__bridge id)kVTCompressionPropertyKey_AllowFrameReordering: @NO,
         (__bridge id)kVTCompressionPropertyKey_ExpectedFrameRate: @(fps),
-        (__bridge id)kVTCompressionPropertyKey_AverageBitRate: @(bitrate),
-        (__bridge id)kVTCompressionPropertyKey_MaxKeyFrameInterval: @(2LL * fps),
+        // Give holds and gradual motion a longer prediction window. Keep
+        // the original cadence for callers requesting a target bitrate.
+        (__bridge id)kVTCompressionPropertyKey_MaxKeyFrameInterval: @((bitrate ? 2LL : 6LL) * fps),
         (__bridge id)kVTCompressionPropertyKey_ColorPrimaries: (__bridge id)kCVImageBufferColorPrimaries_ITU_R_709_2,
         (__bridge id)kVTCompressionPropertyKey_TransferFunction: (__bridge id)kCVImageBufferTransferFunction_sRGB,
         (__bridge id)kVTCompressionPropertyKey_YCbCrMatrix: (__bridge id)kCVImageBufferYCbCrMatrix_ITU_R_709_2,
-    };
+    } mutableCopy];
+    if (bitrate)
+        settings[(__bridge id)kVTCompressionPropertyKey_AverageBitRate] = @(bitrate);
+    else
+        settings[(__bridge id)kVTCompressionPropertyKey_Quality] = @(quality);
     rc = VTSessionSetProperties(_codec, (__bridge CFDictionaryRef)settings);
     if (rc) return statusError(@"Configuring H.264", rc);
     rc = VTCompressionSessionPrepareToEncodeFrames(_codec);
@@ -162,9 +175,21 @@ static void receiveSample(void *ctx, void *frame, OSStatus status,
 
 - (NSString *)drain:(BOOL)all {
     double start = nowMs();
-    // Bound the number of submitted but not yet processed frames even for
-    // encoders with deep lookahead. Wait only for the oldest frame if full.
-    if (all || _submitted - _written >= MaxPendingFrames) {
+    // A forced flush interrupts continuous hardware compression. At the
+    // queue limit let the callback release a slot first. Codecs with deep
+    // lookahead may require more input, so use the original forced drain on
+    // timeout and for the rest of that session. Never block the callback.
+    BOOL full = _submitted - _written >= MaxPendingFrames;
+    if (!all && full && !_needsFlush) {
+        dispatch_semaphore_t waiter = nil;
+        @synchronized (_queue) {
+            if (!_queue->failure && !_queue->ready.count)
+                _queue->waiter = waiter = dispatch_semaphore_create(0);
+        }
+        if (waiter && dispatch_semaphore_wait(waiter, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_MSEC)))
+            _needsFlush = YES;
+    }
+    if (all || (full && _needsFlush)) {
         OSStatus rc = VTCompressionSessionCompleteFrames(_codec,
             all ? kCMTimeInvalid : CMTimeMake(_written, _fps));
         if (rc) return statusError(@"Flushing H.264", rc);
@@ -335,11 +360,12 @@ static bool report(char *error, size_t capacity, NSString *message) {
 }
 
 void *tf_encoder_open(const char *path, int32_t w, int32_t h, int32_t fps, uint32_t bitrate,
-                      char *error, size_t capacity) {
+                      double quality, char *error, size_t capacity) {
     @autoreleasepool {
         @try {
             TFMovie *movie = [TFMovie new];
-            if (report(error, capacity, [movie open:path width:w height:h fps:fps bitrate:bitrate]))
+            if (report(error, capacity, [movie open:path width:w height:h fps:fps
+                                                 bitrate:bitrate quality:quality]))
                 return (__bridge_retained void *)movie;
         } @catch (NSException *exception) {
             report(error, capacity, exception.description);

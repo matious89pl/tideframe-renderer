@@ -15,6 +15,7 @@ unsafe extern "C" {
         height: i32,
         fps: i32,
         bitrate: u32,
+        quality: f64,
         error: *mut u8,
         capacity: usize,
     ) -> *mut c_void;
@@ -42,6 +43,33 @@ pub struct Encoder {
     ctx: NonNull<c_void>,
     bytes: usize,
     failed: bool,
+}
+
+/// Hardware H.264 accepts one target at a time. The same normalized values
+/// feed both VideoToolbox and the export report.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum RateControl {
+    Bitrate(u32),
+    Quality(u8),
+}
+
+impl RateControl {
+    pub(crate) fn validate(self) -> Result<(), String> {
+        match self {
+            Self::Bitrate(0) => Err("expected a positive bitrate".into()),
+            Self::Quality(q) if !(1..=100).contains(&q) => {
+                Err("expected an integer quality from 1 to 100".into())
+            }
+            _ => Ok(()),
+        }
+    }
+
+    pub(crate) fn targets(self) -> (Option<u32>, Option<f64>) {
+        match self {
+            Self::Bitrate(bps) => (Some(bps), None),
+            Self::Quality(q) => (None, Some(f64::from(q) / 100.0)),
+        }
+    }
 }
 
 /// Producer-thread timings. Asynchronous codec work overlaps drawing and
@@ -72,15 +100,27 @@ impl Encoder {
         fps: u32,
         bitrate: u32,
     ) -> Result<Self, String> {
+        Self::with_rate(path, width, height, fps, RateControl::Bitrate(bitrate))
+    }
+
+    pub(crate) fn with_rate(
+        path: &Path,
+        width: u32,
+        height: u32,
+        fps: u32,
+        rate: RateControl,
+    ) -> Result<Self, String> {
         if width == 0 || height == 0 || !width.is_multiple_of(2) || !height.is_multiple_of(2) {
             return Err("H.264 requires positive even dimensions for 4:2:0".into());
         }
         if width > i32::MAX as u32 || height > i32::MAX as u32 {
             return Err("video dimensions too large".into());
         }
-        if fps == 0 || fps > i32::MAX as u32 || bitrate == 0 {
-            return Err("invalid H.264 frame rate or bitrate".into());
+        if fps == 0 || fps > i32::MAX as u32 {
+            return Err("invalid H.264 frame rate".into());
         }
+        rate.validate()?;
+        let (bitrate, quality) = rate.targets();
         if path.file_name().is_none() || path.is_dir() {
             return Err(format!("expected MP4 file path: {}", path.display()));
         }
@@ -94,7 +134,8 @@ impl Encoder {
                 width as i32,
                 height as i32,
                 fps as i32,
-                bitrate,
+                bitrate.unwrap_or_default(),
+                quality.unwrap_or_default(),
                 error.as_mut_ptr(),
                 error.len(),
             )

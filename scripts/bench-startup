@@ -47,21 +47,22 @@ def main():
             copy_project(work)
             bench = runpy.run_path(str(work / "scripts/bench"))
             browser = bench["remotion_browser"]()
-            for job in bench["commands"](directory, i, browser, False):
+            for job in bench["commands"](directory, i, browser, False, react=True, warm=5):
                 if not job[0].endswith("-still-" + SIZE):
                     continue
                 row = bench["measure"](i, *job)
                 rows.append(row)
                 print(f"{i}  {row['workflow']:<30} {row['wall_ms']:.2f} ms", flush=True)
     workflows = sorted({r["workflow"] for r in rows})
-    if len(workflows) != 2 or any(sum(r["workflow"] == w for r in rows) != 5 for w in workflows):
-        raise RuntimeError("Expected five pairs of verified still images")
+    expected = {f"{engine}-still-{SIZE}" for engine in ("tideframe", "tideframe-react", "remotion")}
+    if set(workflows) != expected or any(sum(r["workflow"] == w for r in rows) != 5 for w in workflows):
+        raise RuntimeError("Expected five sets of three verified still images")
     if any(source["sha256"](ROOT / p) != h for p, h in hashes.items() if p != "scripts/bench-startup"):
         raise RuntimeError("A benchmark input changed during measurement")
     medians = {w: statistics.median(r["wall_ms"] for r in rows if r["workflow"] == w)
                for w in workflows}
     report = dict(commit=commit, dirty=dirty, sha256=hashes, still_frame=source["FRAME"],
-                  note="Fresh project per pair. No bundler cache. No OS cache purge. All pairs included.",
+                  note="Fresh project per set of three. No bundler cache. No OS cache purge. All rounds included.",
                   runs=rows, median_ms=medians)
     (directory / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print("Medians (ms)", medians)

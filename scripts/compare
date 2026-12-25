@@ -55,20 +55,53 @@ def compare(work, reference, candidate):
     }
 
 
+def compare_run(directory, destination):
+    """Pair each first warm MP4 with the exact Remotion export from that round."""
+    data = json.loads((directory / "summary.json").read_text())
+    exports = {r["workflow"]: r for r in data["runs"]
+               if r["round"] == 1 and r["workflow"].endswith("-video")}
+    ref = "remotion-video"
+    if ref not in exports or len(exports) < 2:
+        raise ValueError("Run scripts/bench with --remotion first")
+
+    def movie(key):
+        if not re.fullmatch(r"(?:remotion|tideframe(?:-react)?(?:-compact|-x264)?)-video", key):
+            raise ValueError(f"Unknown benchmark workflow: {key}")
+        path = directory / f"{key}-1.mp4"
+        if verify(path) != exports[key]["sha256"]:
+            raise ValueError(f"{path.name} does not match the timed export")
+        return path
+
+    reference = movie(ref)
+    comparisons = {}
+    for name in sorted(exports.keys() - {ref}):
+        work = destination / name
+        work.mkdir()
+        hashes = {"reference": exports[ref]["sha256"], "candidate": exports[name]["sha256"]}
+        comparisons[name] = dict(compare(work, reference, movie(name)), sha256=hashes)
+    return {"round": 1, "reference": ref, "comparisons": comparisons}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("reference", type=Path, help="Remotion MP4")
-    parser.add_argument("candidate", type=Path, help="Tideframe MP4")
+    parser.add_argument("--run", type=Path, help="check all first warm movies from a scripts/bench directory")
+    parser.add_argument("reference", nargs="?", type=Path, help="Remotion MP4")
+    parser.add_argument("candidate", nargs="?", type=Path, help="Tideframe MP4")
     args = parser.parse_args()
-    reference, candidate = args.reference.resolve(), args.candidate.resolve()
-    hashes = {"reference": verify(reference), "candidate": verify(candidate)}
+    if (args.run and args.reference) or (not args.run and not args.candidate):
+        parser.error("provide either two MP4 paths or --run DIRECTORY")
     base = ROOT / "build" / "comparisons"
     base.mkdir(parents=True, exist_ok=True)
     destination = Path(tempfile.mkdtemp(dir=base, prefix="cinema-"))
-    report = dict(compare(destination, reference, candidate), sha256=hashes)
+    if args.run:
+        report = compare_run(args.run.resolve(), destination)
+    else:
+        reference, candidate = args.reference.resolve(), args.candidate.resolve()
+        hashes = {"reference": verify(reference), "candidate": verify(candidate)}
+        report = dict(compare(destination, reference, candidate), sha256=hashes)
     (destination / "quality.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
-    print(f"{destination / 'samples.png'} (left reference, right Tideframe)")
+    print(f"Samples: {destination if args.run else destination / 'samples.png'} (left reference, right Tideframe)")
 
 
 if __name__ == "__main__":

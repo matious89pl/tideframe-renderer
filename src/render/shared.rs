@@ -110,6 +110,7 @@ pub struct Renderer {
     canvas: Canvas,
     assets: PathBuf,
     active: Range<usize>,
+    painted_local: Option<u32>,
     spans: Vec<Range<u32>>,
     scenes: Vec<Template>,
     width: f64,
@@ -147,6 +148,7 @@ impl Renderer {
             canvas,
             assets: assets.to_path_buf(),
             active: 0..0,
+            painted_local: None,
             spans,
             scenes,
             design: comp.design_size().map(f64::from),
@@ -180,6 +182,7 @@ impl Renderer {
     }
 
     fn deactivate_except(&mut self, keep: Range<usize>) {
+        self.painted_local = None;
         for index in std::mem::take(&mut self.active) {
             if !keep.contains(&index) {
                 self.scenes[index].release_decoders();
@@ -222,6 +225,15 @@ impl Renderer {
         let first = self.spans.partition_point(|s| s.end <= frame);
         let end = self.spans.partition_point(|s| s.start <= frame);
         self.activate(first..end)?;
+        // Only a successful, single-scene paint can be reused. Activation
+        // changes (including a new batch opening), fades and errors invalidate it.
+        let local = frame - self.spans[first].start;
+        if let Some(previous) = self.painted_local
+            && self.scenes[first].unchanged(previous, local, self.fps)
+        {
+            return Ok(self.canvas.pixels());
+        }
+        self.painted_local = None;
         for i in first..end {
             let span = &self.spans[i];
             let local = frame - span.start;
@@ -242,6 +254,7 @@ impl Renderer {
             self.canvas
                 .layer(opacity, |c| self.scenes[i].paint(c, t, timing))?;
         }
+        self.painted_local = (end == first + 1).then_some(local);
         Ok(self.canvas.pixels())
     }
     pub fn still(&mut self, frame: u32, out: &Path) -> Result<(), String> {
@@ -290,6 +303,50 @@ mod tests {
 #[cfg(test)]
 mod native_tests {
     use super::*;
+    #[test]
+    fn held_frames_reuse_the_bitmap_until_a_cut_or_fade() {
+        use serde_json::json;
+        let comp: Composition = serde_json::from_value(json!({
+            "id":"holds","width":8,"height":8,"fps":10,
+            "theme":"dark","transitionFrames":3,"scenes":[
+                {"kind":"layers","duration":1,"layers":[
+                    {"type":"rect","x":4,"y":4,"width":8,"height":8,"colour":"#0000ff"},
+                    {"type":"rect","x":2,"y":2,"width":4,"height":4,"colour":"#ff0000",
+                     "keys":[{"at":0},{"at":0.4,"ease":"hold","dx":4}]}
+                ]},
+                {"kind":"layers","duration":1,"layers":[
+                    {"type":"rect","x":4,"y":4,"width":8,"height":8,"colour":"#00ff00"}
+                ]}
+            ]
+        }))
+        .unwrap();
+        let make = || Renderer::new(&comp, Path::new("build")).unwrap();
+        let mut renderer = make();
+        for (n, painted) in [
+            (0, Some(0)),
+            (3, Some(0)),
+            (4, Some(4)),
+            (6, Some(4)),
+            (7, None),
+            (8, None),
+            (9, None),
+            (10, Some(3)),
+            (16, Some(3)),
+            (8, None),
+            (3, Some(3)),
+            (0, Some(3)),
+        ] {
+            assert_eq!(
+                renderer.draw(n).unwrap(),
+                make().draw(n).unwrap(),
+                "frame {n}"
+            );
+            assert_eq!(renderer.painted_local, painted, "frame {n}");
+        }
+        renderer.set_opening(&comp.scenes[1]).unwrap();
+        assert_eq!(&renderer.draw(0).unwrap()[..4], &[0, 255, 0, 255]);
+    }
+
     #[test]
     fn file_images_follow_the_active_scenes_and_seek_backwards() {
         use serde_json::json;

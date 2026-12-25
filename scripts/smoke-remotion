@@ -1,0 +1,476 @@
+#!/usr/bin/env python3
+"""Render a generated TSX project. Requires the benchmark dependencies, Node, FFmpeg and ffprobe."""
+import argparse
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import tempfile
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEPS = ROOT / "benchmarks/remotion/node_modules"
+W, H, FPS = 192, 96, 8
+FFMPEG = ("ffmpeg", "-nostdin", "-v", "error", "-xerror")
+PROJECT = """
+import React from "react";
+import {AbsoluteFill, Audio, Composition, Img, Sequence, staticFile, useCurrentFrame} from "remotion";
+
+function Marker({ink}: {ink: string}) {
+  const frame = useCurrentFrame();
+  return <div style={{position: "absolute", left: 16 + 32 * frame, top: 16,
+    width: 32, height: 64, backgroundColor: ink}}/>;
+}
+function Motion({ink}: {ink: string, count: number}) {
+  return <AbsoluteFill style={{backgroundColor: "#0000ff"}}>
+    <Sequence from={1} durationInFrames={4}><Marker ink={ink}/></Sequence>
+  </AbsoluteFill>;
+}
+function Chime() {
+  return <AbsoluteFill style={{background: "linear-gradient(to right, red, lime)"}}>
+    <Audio src={staticFile("tone.wav")}/>
+  </AbsoluteFill>;
+}
+function Late() {
+  return <AbsoluteFill style={{backgroundColor: "#0000ff"}}>
+    <Sequence from={4}><div style={{position: "absolute", inset: 0, isolation: "isolate"}}><Chime/></div></Sequence>
+  </AbsoluteFill>;
+}
+function Picture() {
+  return <AbsoluteFill style={{backgroundColor:"#0000ff"}}>
+    <Img src={staticFile("red square.png")} width={80} height={80}
+      style={{position:"absolute",left:56,top:8}}/>
+  </AbsoluteFill>;
+}
+function Fit() {
+  return <AbsoluteFill style={{backgroundColor:"blue"}}>
+    <div style={{width:192,height:24,background:"linear-gradient(to right, red, lime)"}}/>
+    {(["contain", "cover"] as const).map((objectFit, i) =>
+      <Img key={i} src={staticFile("wide.png")}
+        style={{position:"absolute",left:16+96*i,top:28,width:64,height:64,objectFit}}/>)}
+  </AbsoluteFill>;
+}
+function Broken({label}: {label:string}) {
+  throw new Error(label);
+}
+export const Root = () => <>
+  <Composition key="a" id="Motion" component={Motion} width={192} height={96} fps={8}
+    defaultProps={{ink: "#ff0000", count: 6}}
+    calculateMetadata={async ({props}) => ({durationInFrames: props.count})}/>
+  <Composition key="s" id="Chime" component={Chime} width={192} height={96} fps={8} durationInFrames={8}/>
+  <Composition key="b" id="Late" component={Late} width={192} height={96} fps={8} durationInFrames={8}/>
+  <Composition key="c" id="Picture" component={Picture} width={192} height={96} fps={24} durationInFrames={1}/>
+  <Composition key="d" id="Broken" component={Broken} width={192} height={96} fps={8} durationInFrames={8}/>
+  <Composition key="e" id="Fit" component={Fit} width={192} height={96} fps={8} durationInFrames={2}/>
+</>;
+"""
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def run(*args, reject=False):
+    cmd = list(map(str, args))
+    result = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+    error = result.stderr.decode(errors="replace").strip()
+    check(b"PRIVATE_TEST_VALUE" not in result.stderr + result.stdout, "exposed a project exception")
+    if reject and result.returncode == 1 and error:
+        return error
+    if not reject and not result.returncode:
+        return result.stdout
+    raise ValueError(f"{shlex.join(cmd)} returned {result.returncode} (reject={reject})\n{error}")
+
+
+def pixels(path, count):
+    raw = run(*FFMPEG, "-i", path, "-map", "0:v", "-fps_mode", "passthrough",
+              "-pix_fmt", "rgb24", "-f", "rawvideo", "-")
+    check(len(raw) == count * W * H * 3, f"{path.name}: wrong decoded dimensions or length")
+
+    def sample(frame, x, channel, y=H // 2):
+        i = ((frame * H + y) * W + x) * 3
+        rgb = raw[i:i + 3]
+        check(rgb[channel] > 180 and sum(rgb) - rgb[channel] < 100,
+              f"{path.name} frame {frame} x={x}: expected RGB channel {channel}, got {tuple(rgb)}")
+    return sample
+
+
+def movie(path, audio):
+    streams = json.loads(run("ffprobe", "-v", "error", "-show_streams", "-of", "json", path))["streams"]
+    by_type = {s["codec_type"]: s for s in streams}
+    video = by_type["video"]
+    check((video["codec_name"], video["width"], video["height"], Fraction(video["avg_frame_rate"]))
+          == ("h264", W, H, FPS), f"{path.name}: wrong video format")
+    check(len(streams) == 1 + audio and ("audio" in by_type) == audio, f"{path.name}: wrong stream count")
+    if audio:
+        pcm = run(*FFMPEG, "-i", path, "-map", "0:a", "-f", "s16le", "-")
+        check(max(memoryview(pcm).cast("h"), default=0) > 500, "missing tone")
+    return pixels(path, 8)
+
+
+FEATURES = """
+import React from "react";
+import {AbsoluteFill, Composition, Img, staticFile, useCurrentFrame} from "remotion";
+import {TransitionSeries, linearTiming} from "@remotion/transitions";
+import {fade} from "@remotion/transitions/fade";
+import {loadFont} from "@remotion/fonts";
+
+loadFont({family: "Test face", url: staticFile("registered.ttf"), weight: "400"});
+function Panel({color}: {color: string}) {
+  const frame = useCurrentFrame();
+  return <AbsoluteFill style={{backgroundColor:color,alignItems:"center",justifyContent:"center"}}>
+    <div style={{width:120,fontFamily:"Test face",fontSize:18,lineHeight:1.05,
+      textAlign:"center",color:"#fff",textWrap:"balance"}}>
+      Small <span style={{color:"#ff0"}}>motion</span> test
+    </div>
+    <svg width={32} height={16} style={{transform:"translateX(" + frame + "px)"}}>
+      <path d="M2 10a6 6 0 0112 0h12" fill="none" stroke="white" strokeWidth={3} strokeLinecap="round"/>
+    </svg>
+  </AbsoluteFill>;
+}
+function Motion({fail}: {fail:boolean}) {
+  const frame = useCurrentFrame();
+  return <>
+    <TransitionSeries>
+      <TransitionSeries.Sequence durationInFrames={36}><Panel color="red"/></TransitionSeries.Sequence>
+      <TransitionSeries.Transition timing={linearTiming({durationInFrames:8})} presentation={fade()}/>
+      <TransitionSeries.Sequence durationInFrames={36}><Panel color="blue"/></TransitionSeries.Sequence>
+    </TransitionSeries>
+    {fail && frame === 42 ? <Img src={staticFile("missing.png")} style={{position:"absolute",left:6,top:6}} width={16} height={16}/> : null}
+  </>;
+}
+export const Root = () => <Composition id="Motion" component={Motion} width={192} height={96}
+  fps={8} durationInFrames={64} defaultProps={{fail:false}}/>;
+"""
+
+
+def native_features(binary, project, work):
+    assets = project / "local assets"
+    assets.mkdir()
+    # Local smoke input only. No font is bundled with the renderer.
+    shutil.copyfile("/System/Library/Fonts/Supplemental/Arial.ttf", assets / "registered.ttf")
+    (project / "remotion.config.ts").write_text(
+        'import {Config} from "@remotion/cli/config"; Config.setPublicDir("local assets");')
+    (project / "src/Root.tsx").write_text(FEATURES)
+    out = work / "native.mp4"
+
+    def render(workers, *options, reject=False):
+        return run("env", f"TIDEFRAME_WORKERS={workers}", binary, "render", project, out,
+                   "--comp", "Motion", *options, reject=reject)
+
+    result = json.loads(render(3))
+    check(result["engine"] == "native" and "fallback_reason" not in result, "unexpected browser fallback")
+    check(result["quality"] == .60 and result["bitrate"] is None and result["bytes"] == out.stat().st_size,
+          "default rate control or output size")
+    sample = pixels(out, 64)
+    sample(0, 8, 0)
+    sample(28, 8, 0)
+    sample(36, 8, 2)
+    sample(63, 8, 2)
+    raw = run(*FFMPEG, "-i", out, "-vf", "select=eq(n\\,32)", "-frames:v", 1,
+              "-pix_fmt", "rgb24", "-f", "rawvideo", "-")
+    r, g, b = raw[24:27]
+    check(95 <= r <= 165 and g < 20 and 95 <= b <= 165, f"mid-fade pixel {(r, g, b)}")
+    check(json.loads(render(1, "--quality", "55"))["quality"] == .55, "quality override")
+    check(json.loads(render(1, "--bitrate", "8000000"))["bitrate"] == 8000000, "target rate")
+    frames = []
+    for workers in (1, 3):
+        result = json.loads(render(workers, "--engine", "native", "--encoder", "x264"))
+        check(result["workers"] == min(workers, os.cpu_count() or 1), "worker count")
+        frames.append(run(*FFMPEG, "-i", out, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"))
+    check(frames[0] == frames[1] and len(frames[0]) == 64 * W * H * 3, "worker pixel mismatch")
+    previous = out.read_bytes()
+    error = render(3, "--engine", "native", "--props", '{"fail":true}', reject=True)
+    check("Frame 42" in error and "missing.png" in error, f"late worker diagnostic: {error}")
+    for options in [("--bitrate", "8000000"), ("--engine", "remotion"), ("--encoder", "x264")]:
+        render(1, "--quality", "55", *options, reject=True)
+    check(out.read_bytes() == previous, "failure replaced an existing movie")
+    protected = assets / "previous.mp4"
+    protected.write_bytes(b"previous")
+    for engine in ("auto", "native", "remotion"):
+        error = run(binary, "render", project, protected, "--engine", engine, reject=True)
+        check("public directory" in error and protected.read_bytes() == b"previous", "asset protection")
+
+
+BATCH = """
+import React from "react";
+import {AbsoluteFill, Composition, useCurrentFrame} from "remotion";
+
+function Variant({ink, fail}: {ink:string, fail:boolean}) {
+  const frame = useCurrentFrame();
+  if (fail && ink === "lime" && frame === 80) throw new Error("PRIVATE_TEST_VALUE");
+  if (frame < 12) return <AbsoluteFill style={{backgroundColor:ink}}/>;
+  return <AbsoluteFill style={{backgroundColor:"blue"}}>
+    <div style={{position:"absolute",left:16 + (frame-12)%8 * 18,top:24,
+      width:32,height:48,backgroundColor:"red"}}/>
+  </AbsoluteFill>;
+}
+export const Root = () => <>
+  {["red","lime"].map(ink => <Composition key={ink} id={ink} component={Variant}
+    width={192} height={96} fps={8} durationInFrames={96} defaultProps={{ink,fail:false}}/>)}
+</>;
+"""
+
+
+def batch_movie(path, channel):
+    probe = json.loads(run("ffprobe", "-v", "error", "-show_packets", "-show_data_hash", "sha256",
+                           "-show_entries", "stream=codec_name,width,height,time_base,duration_ts:"
+                           "packet=pts,data_hash,flags", "-of", "json", path))
+    stream, = probe["streams"]
+    check((stream["codec_name"], stream["width"], stream["height"]) == ("h264", W, H), "batch format")
+    # x264 can emit B-frames in decode order.
+    packets = sorted(probe["packets"], key=lambda p: int(p["pts"]))
+    scale = Fraction(stream["time_base"]) * FPS
+    check(len(packets) == 96 and stream["duration_ts"] * scale == 96 and
+          all(p["pts"] * scale == i for i, p in enumerate(packets)), f"{path.name}: batch timestamps")
+    sample = pixels(path, 96)
+    for i in range(96):
+        sample(i, 8, channel if i < 12 else 2)
+        if i >= 12:
+            sample(i, 32 + (i - 12) % 8 * 18, 0)
+    return packets
+
+
+def native_batch(binary, project, work):
+    (project / "src/Root.tsx").write_text(BATCH)
+    command = (binary, "batch", project)
+    native = ("--engine", "native")
+    for label, options, reused in [("shared", (), 84), ("separate", ("--no-reuse", "--quality", "55"), 0),
+                                   ("software", ("--encoder", "x264"), 0)]:
+        out = work / label
+        report = json.loads(run(*command, out, *native, *options))
+        files = [out / "red.mp4", out / "lime.mp4"]
+        check(set(out.iterdir()) == set(files), f"{label}: unexpected batch outputs")
+        expected = dict(engine="native", movies=2, output_frames=192, rendered_frames=192 - reused,
+                        reused_frames=reused, bytes=sum(p.stat().st_size for p in files))
+        check(all(report[k] == v for k, v in expected.items()) and "fallback_reason" not in report,
+              f"{label}: unexpected batch report {report}")
+        red, lime = [batch_movie(path, i) for i, path in enumerate(files)]
+        if reused:
+            check("K" in red[12]["flags"] and all(
+                a["data_hash"].startswith("SHA256:") and a["data_hash"] == b["data_hash"]
+                and a["flags"] == b["flags"] for a, b in zip(red[12:], lime[12:])
+            ), "invalid shared packets")
+    blocked = work / "existing"
+    blocked.mkdir()
+    run(*command, blocked, *native, reject=True)
+    (blocked / "red.mp4").write_bytes(b"previous")
+    run(*command, blocked, *native, reject=True)
+    check(list(blocked.iterdir()) == [blocked / "red.mp4"] and
+          (blocked / "red.mp4").read_bytes() == b"previous", "batch changed an existing directory")
+    rejected = work / "rejected"
+    for options in [(), ("--engine", "auto"), ("--engine", "remotion")]:
+        run(*command, rejected, *options, reject=True)
+        check(not rejected.exists(), "batch must require explicit native selection")
+    error = run(*command, rejected, *native, "--props", '{"fail":true}', reject=True)
+    check("Frame 80" in error and not rejected.exists(), f"late batch failure: {error}")
+
+
+CLIPS = """
+import React from "react";
+import {AbsoluteFill, Composition, OffthreadVideo, Sequence, staticFile} from "remotion";
+
+function Movie({muted}: {muted:boolean}) {
+  return <AbsoluteFill style={{backgroundColor:"blue"}}>
+    <Sequence from={2} durationInFrames={6}>
+      <div style={{position:"absolute",top:16,left:32,width:128,height:64,
+        overflow:"hidden",borderRadius:12}}>
+        <OffthreadVideo muted={muted} src={staticFile("source.mp4")} trimBefore={1}
+          trimAfter={9} playbackRate={2} style={{width:"100%",height:"100%"}}/>
+      </div>
+    </Sequence>
+  </AbsoluteFill>;
+}
+export const Root = () => <Composition id="Movie" component={Movie} width={192} height={96}
+  fps={8} durationInFrames={8} defaultProps={{muted:true}}/>;
+"""
+
+
+def native_media(binary, project, work, browser):
+    # Every source frame has a different colour to its neighbours. The four
+    # visible frames should sample indices 1, 3, 5, 7 at double speed.
+    raw = work / "source.rgb"
+    colours = [b"\xff\x00\x00", b"\x00\xff\x00", b"\x00\x00\xff"]
+    raw.write_bytes(b"".join(colours[i % 3] * 48 * 48 for i in range(12)))
+    run(*FFMPEG, "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "48x48", "-framerate", 8,
+        "-i", raw, "-c:v", "libx264", "-crf", 12, "-pix_fmt", "yuv420p", project / "public/source.mp4")
+    (project / "src/Root.tsx").write_text(CLIPS)
+    out = work / "clips.mp4"
+    for engine in (["native", "remotion"] if browser else ["native"]):
+        report = json.loads(run(binary, "render", project, out, "--engine", engine))
+        check(report["engine"] == engine and report["frames"] == 8, "video source engine")
+        sample = movie(out, False)
+        for i in range(8):
+            sample(i, W // 2, (1 + (i - 2) * 2) % 3 if 2 <= i < 6 else 2)
+            sample(i, 44, 2)
+    before = out.read_bytes()
+    run(binary, "render", project, out, "--engine", "native", "--props", '{"muted":false}', reject=True)
+    check(before == out.read_bytes(), "unmuted media was silently dropped")
+
+
+def smoke(binary, work, browser):
+    project = work / "React project"
+    (project / "src").mkdir(parents=True)
+    (project / "public").mkdir()
+    (project / "node_modules").symlink_to(DEPS, target_is_directory=True)
+    (project / "package.json").write_text('{"name":"test-project","private":true}')
+    (project / "tsconfig.json").write_text('{"compilerOptions":{"jsx":"react-jsx"}}')
+    entry = project / "src/index.ts"
+    entry.write_text('import {registerRoot} from "remotion"; import {Root} from "./Root"; registerRoot(Root);')
+    (project / "src/Root.tsx").write_text(PROJECT)
+    run(*FFMPEG, "-f", "lavfi", "-i", "sine=frequency=440:duration=1", project / "public/tone.wav")
+    run(*FFMPEG, "-f", "lavfi", "-i", "color=red:s=20x20", "-frames:v", 1, project / "public/red square.png")
+    run(*FFMPEG, "-f", "lavfi", "-i", "color=red:s=60x20", "-frames:v", 1, project / "public/wide.png")
+    props = work / "custom props.json"
+    props.write_text(json.dumps({"count": 8, "ink": "#00ff00"}))
+
+    def cli(*args, engine="native"):
+        report = json.loads(run(binary, *args))
+        check(report["engine"] == engine, f"expected {engine}, got {report}")
+        return report
+
+    listing = cli("inspect", project, "--json")
+    selected = cli("compositions", project, "--json", "--composition=Motion", "--engine=native",
+                   '--props={"count":9,"title":"A=B"}')
+    check([c["frames"] for c in selected["compositions"]] == [9], "inline project flags")
+    check({(c["id"], c["width"], c["height"], c["fps"], c["frames"]) for c in listing["compositions"]}
+          == {("Motion", W, H, FPS, 6), ("Late", W, H, FPS, 8), ("Picture", W, H, 24, 1),
+              ("Broken", W, H, FPS, 8), ("Fit", W, H, FPS, 2), ("Chime", W, H, FPS, 8)}, "wrong composition metadata")
+    png, mp4 = work / "preview.png", work / "movie.mp4"
+
+    def check_fit(engine):
+        cli("still", project, 0, png, "--comp", "Fit", "--engine", engine, engine=engine)
+        sample = pixels(png, 1)
+        sample(0, 10, 0, 10)
+        sample(0, W - 10, 1, 10)
+        sample(0, 48, 0, 60)
+        sample(0, 48, 2, 36)
+        sample(0, 144, 0, 36)
+        sample(0, 104, 2, 60)
+
+    check_fit("native")
+    cli("still", project, 0, png, "--comp", "Picture", "--engine", "native")
+    sample = pixels(png, 1)
+    sample(0, W // 2, 0)
+    sample(0, 10, 2)
+    still = ("still", entry, 3, png, "--comp", "Motion")
+    scaled = cli(*still, "--size", "96x48")
+    check((scaled["width"], scaled["height"]) == (96, 48), "wrong scaled size")
+    check(run("ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0",
+              png).strip() == b"96,48", "wrong scaled file")
+    check(cli(*still)["frame"] == 3, "still frame")
+    pixels(png, 1)(0, 96, 0)
+    cli(*still, "--props", props.read_text())
+    pixels(png, 1)(0, 96, 1)
+    selection = ("--comp", "Motion", "--props", props)
+    profile = cli("profile", project, *selection)
+    check(profile["frames"] == 8 and profile["draw_ms"] > 0 and "encoder" not in profile, "profile")
+    software = cli("render", entry, mp4, *selection, "--encoder", "x264")
+    check(software["encoder"] == "x264", "wrong software encoder")
+    movie(mp4, False)(3, 96, 1)
+    report = cli("render", project, mp4, *selection, "--engine", "native")
+    check(report["id"] == "Motion" and report["frames"] == 8, "wrong selected composition or duration")
+    sample = movie(mp4, False)
+    for frame in range(8):
+        for x in (32, 64, 96, 128, 160):
+            sample(frame, x, 1 if 1 <= frame <= 4 and x == frame * 32 else 2)
+
+    track = project / "public/tone.wav"
+    with_music = cli("render", entry, mp4, *selection, "--engine", "native", "--audio", track)
+    check(with_music["audio_ms"] > 0 and with_music["bytes"] == mp4.stat().st_size, "external audio")
+    movie(mp4, True)(3, 96, 1)
+    embedded = ("render", entry, mp4, "--comp", "Chime", "--engine", "native")
+    sounds = cli(*embedded)
+    check(sounds["audio_clips"] == 1 and sounds["audio_ms"] > 0 and "fallback_reason" not in sounds,
+          "expected one native audio track")
+    movie(mp4, True)(3, 16, 0)
+    mastered = cli(*embedded, "--audio-lufs", "-16")
+    check(mastered["audio_lufs_target"] == -16 and
+          abs(mastered["audio_lufs_input"] + mastered["audio_gain_db"] + 16) < 0.002, "loudness gain")
+    movie(mp4, True)(3, 16, 0)
+    originals = (png.read_bytes(), mp4.read_bytes())
+    run(binary, "render", entry, mp4, *selection, "--audio-lufs", "-16", reject=True)
+    run(binary, *embedded, "--audio-lufs", "NaN", reject=True)
+    run(binary, *embedded, "--audio-lufs", "-16", "--audio", track, reject=True)
+    run(binary, *embedded, "--audio", track, reject=True)
+    run(binary, "render", entry, mp4, *selection, "--audio", mp4, reject=True)
+    run(binary, "render", entry, mp4, *selection, "--audio", track, "--engine", "remotion", reject=True)
+    run(binary, "render", entry, mp4, *selection, "--audio", track, "--audio", track, reject=True)
+    run(binary, "render", project, mp4, reject=True)
+    run(binary, "render", entry, mp4, "--comp", "Missing", reject=True)
+    run(binary, "still", entry, 6, png, "--comp", "Motion", reject=True)
+    run(binary, *still, "--size", "100x100", reject=True)
+    run(binary, *still, "--props", '{"notValid":}', reject=True)
+    run(binary, *still, "--engine", "unknown", reject=True)
+    run(binary, *still, "--assets", work, reject=True)
+    run(binary, "profile", entry, "--engine", "remotion", reject=True)
+    bad = ("still", project, 0, png, "--comp", "Broken", "--props", '{"label":"PRIVATE_TEST_VALUE"}')
+    run(binary, *bad, "--engine", "native", reject=True)
+    fifo = work / "fifo.png"
+    os.mkfifo(fifo)
+    link = work / "link.png"
+    link.symlink_to(png)
+    for blocked in [fifo, link, project / "public/forbidden/out.png", project / "node_modules/out.png"]:
+        run(binary, "still", project, 0, blocked, "--comp", "Motion", reject=True)
+    check(fifo.is_fifo() and link.is_symlink() and not (project / "public/forbidden").exists(), "unsafe output")
+    extra = project / "index.js"
+    extra.write_text("")
+    run(binary, "inspect", project, reject=True)
+    extra.unlink()
+    late = ("render", entry, mp4, "--comp", "Late")
+    run(binary, *late, "--engine", "native", reject=True)
+    run(binary, *late, "--encoder", "videotoolbox", reject=True)
+    run(binary, *late, "--bitrate", "4000000", reject=True)
+    check((png.read_bytes(), mp4.read_bytes()) == originals, "failed command replaced a prior output")
+    if browser:
+        (project / "remotion.config.ts").write_text("""
+import {Config} from "@remotion/cli/config";
+Config.overrideWidth(384);
+Config.overrideHeight(192);
+Config.overrideFps(25);
+""")
+        force = ("--engine", "remotion")
+        check_fit("remotion")
+        info = cli("compositions", project, *force, "--json", engine="remotion")["compositions"]
+        check(next(x for x in info if x["id"] == "Picture")["fps"] is None, "invented one-frame rate")
+        cli(*still, *force, "--props", props, engine="remotion")
+        pixels(png, 1)(0, 96, 1)
+        before = png.read_bytes()
+        run(binary, *bad, *force, reject=True)
+        check(png.read_bytes() == before, "failed browser command replaced prior output")
+        # Another composition now needs unrelated input props. The selected
+        # composition remains valid when its frame 4 forces browser fallback.
+        source = project / "src/Root.tsx"
+        source.write_text(PROJECT.replace('id="Broken"', 'id="Broken" calculateMetadata={() => {throw new Error("other")}}'))
+        report = cli(*late, engine="remotion")
+        check(report["fallback_reason"].startswith("Frame 4:"), "missing late retry diagnostics")
+        sample = movie(mp4, True)
+        for frame in range(8):
+            sample(frame, 16, 2 if frame < 4 else 0)
+            sample(frame, W - 16, 2 if frame < 4 else 1)
+    native_media(binary, project, work, browser)
+    native_features(binary, project, work)
+    native_batch(binary, project, work)
+    check(not list(work.glob(".tideframe-*")), "left scratch files behind")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binary", type=Path, default=ROOT / "target/release/tideframe")
+    parser.add_argument("--browser", action="store_true", help="also test fallback with installed Chrome Headless Shell")
+    args = parser.parse_args()
+    try:
+        check((DEPS / "remotion").is_dir(), "Run npm ci in benchmarks/remotion first")
+        if args.browser:
+            check(any(p.is_file() for p in (DEPS / ".remotion").rglob("chrome-headless-shell")),
+                  "Install the benchmark browser before using --browser")
+        (ROOT / "build").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="smoke-remotion-", dir=ROOT / "build") as directory:
+            smoke(args.binary.resolve(), Path(directory), args.browser)
+    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+        raise SystemExit(f"smoke-remotion: {error}")
+    print("Passed TSX selection, timing, transitions, fonts, local clips, soundtracks, workers, batch reuse, rate control and output safety"
+          + (" plus browser fallback and audio." if args.browser else "."))

@@ -1,8 +1,8 @@
 //! Frame scheduling for local video compositions. Frame ranges are half-open.
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::ops::Range;
 
-#[derive(Debug, Deserialize, PartialEq)]
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Composition {
     pub id: String,
@@ -16,7 +16,7 @@ pub struct Composition {
     pub scenes: Vec<Scene>,
 }
 
-#[derive(Debug, Deserialize, PartialEq)]
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
 pub struct Scene {
     pub kind: String,
     pub duration: f64,
@@ -123,7 +123,9 @@ pub mod canvas;
 pub mod encoder;
 mod media;
 pub mod movie;
+mod movie_draw;
 mod movie_software;
+pub mod remotion;
 pub mod render;
 
 pub mod batch;

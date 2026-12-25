@@ -4,6 +4,7 @@ use std::{env, fs, path::Path, process::ExitCode};
 use tideframe::{
     Composition, batch,
     movie::{self, Codec, Options, Scratch},
+    remotion,
     render::Renderer,
 };
 
@@ -14,10 +15,29 @@ const HELP: &str = "Tideframe · local Apple Silicon renderer
   tideframe still FILE.json FRAME OUT.png [--assets DIR] [--size WxH]
   tideframe batch JSON_DIR OUTPUT_DIR [--no-reuse] [render options]
   tideframe render FILE.json OUT.mp4 [--assets DIR] [--size WxH]
-                   [--encoder videotoolbox|x264] [--bitrate BPS] [--audio MUSIC]
+                   [--encoder videotoolbox|x264] [--quality N | --bitrate BPS] [--audio MUSIC]
 
-FRAME starts at zero. Set the asset root with --assets DIR.
-VideoToolbox targets 8,000,000 bits/s by default. Audio is optional.
+  tideframe inspect PROJECT [--json] [Remotion options]
+  tideframe compositions PROJECT [--json] [Remotion options]
+  tideframe profile PROJECT [Remotion options]
+  tideframe still PROJECT FRAME OUT.png [Remotion options]
+  tideframe batch PROJECT NEW_DIR --engine native [--no-reuse] [--props JSON_OR_FILE]
+                   [--size WxH] [--encoder videotoolbox|x264] [--quality N | --bitrate BPS]
+  tideframe render PROJECT OUT.mp4 [Remotion options] [--encoder videotoolbox|x264]
+                   [--quality N | --bitrate BPS] [--audio MUSIC | --audio-lufs TARGET]
+
+PROJECT is a trusted local Remotion folder or .ts, .tsx, .js or .jsx entry.
+These commands execute project code using Node and the project's dependencies.
+Remotion options: --comp ID --props JSON_OR_FILE --engine auto|native|remotion
+Auto retries unsupported projects with the installed project CLI and browser.
+Remotion profiles are native only. Use --size WxH to scale without cropping.
+FRAME starts at zero. For JSON inputs use --assets DIR.
+--audio adds a local soundtrack to a silent native render and needs FFmpeg.
+--audio-lufs TARGET masters embedded React audio with FFmpeg (native render only,
+target from -36 to -5 LUFS). Omit it to preserve the composition's mix.
+VideoToolbox defaults to quality 60 (1–100). Use --bitrate BPS for a target average
+instead. Both flags require native hardware encoding. x264 uses CRF 16.
+Set TIDEFRAME_WORKERS=1 to draw with a single process.
 Use profile to time drawing without an encoder. Use --version to print the build version.";
 
 fn load(path: &str) -> Result<Composition, String> {
@@ -81,19 +101,11 @@ fn options(args: &[String], still: bool, specs: &mut [Composition]) -> Result<Op
                 }
             }
             "--audio" if !still => opts.audio = Some(value.into()),
-            "--bitrate" if !still => {
-                opts.bitrate = value
-                    .parse::<u32>()
-                    .ok()
-                    .filter(|x| *x > 0)
-                    .ok_or("expected a positive bitrate")?
-            }
+            "--quality" | "--bitrate" if !still => opts.set_rate_control(key, value)?,
             _ => return Err(format!("unknown option {key}")),
         }
     }
-    if opts.codec == Codec::X264 && args.chunks(2).any(|p| p[0] == "--bitrate") {
-        return Err("x264 uses CRF 16. --bitrate is for VideoToolbox".into());
-    }
+    opts.validate_encoding()?;
     Ok(opts)
 }
 fn prepare(out: &Path, ext: &str) -> Result<(), String> {
@@ -106,8 +118,12 @@ fn prepare(out: &Path, ext: &str) -> Result<(), String> {
     Ok(())
 }
 fn run() -> Result<(), String> {
+    movie::enable_workers();
     let args: Vec<_> = env::args().skip(1).collect();
     match args.as_slice() {
+        [cmd, lane] if cmd == "__draw-worker" => {
+            movie::draw_worker(lane.parse().map_err(|_| "invalid worker")?)
+        }
         [cmd] if cmd == "--help" || cmd == "-h" || cmd == "help" => {
             println!(
                 "{HELP}\nDefault asset directory is {}.",
@@ -120,6 +136,26 @@ fn run() -> Result<(), String> {
             Ok(())
         }
         [cmd, rest @ ..] if cmd == "demo" => demo::run(rest),
+        [cmd, input, rest @ ..]
+            if matches!(
+                cmd.as_str(),
+                "inspect" | "compositions" | "profile" | "still" | "render"
+            ) && remotion::accepts(input) =>
+        {
+            println!("{}", remotion::run(cmd, input, rest)?);
+            Ok(())
+        }
+        // Opt in explicitly to executing a project. A directory passed to
+        // the standalone JSON batch command never evaluates JavaScript.
+        [cmd, input, _, options @ ..]
+            if cmd == "batch"
+                && options
+                    .iter()
+                    .any(|s| s == "--engine" || s.starts_with("--engine=")) =>
+        {
+            println!("{}", remotion::run(cmd, input, &args[2..])?);
+            Ok(())
+        }
         [cmd, input] if cmd == "inspect" => inspect(load(input)?, false),
         [cmd, input, flag] if cmd == "inspect" && flag == "--json" => inspect(load(input)?, true),
         [cmd, input, rest @ ..] if cmd == "profile" => {
@@ -170,5 +206,44 @@ fn main() -> ExitCode {
             eprintln!("tideframe: {s}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validate_video_rate_control_flags() {
+        let parse = |flags: &str, still| {
+            let args: Vec<_> = flags.split_whitespace().map(str::to_owned).collect();
+            options(&args, still, &mut [])
+        };
+        for invalid in [
+            "--quality",
+            "--quality 0",
+            "--quality 101",
+            "--quality -1",
+            "--quality 0.65",
+            "--bitrate 0",
+            "--bitrate -1",
+            "--bitrate 4294967296",
+            "--quality 65 --quality 65",
+            "--quality 65 --bitrate 600000",
+            "--bitrate 600000 --quality 65",
+            "--encoder x264 --quality 65",
+            "--bitrate 8000000 --encoder x264",
+        ] {
+            assert!(parse(invalid, false).is_err(), "{invalid}");
+        }
+        assert!(parse("--quality 65", true).is_err());
+        assert!(parse("--bitrate 8000000", true).is_err());
+        assert_eq!(parse("--quality 1", false).unwrap().quality, Some(1));
+        assert_eq!(parse("--quality 100", false).unwrap().quality, Some(100));
+        assert_eq!(
+            parse("--bitrate 8000000", false).unwrap().bitrate,
+            Some(8_000_000)
+        );
+        assert_eq!(parse("--encoder x264", false).unwrap().codec, Codec::X264);
     }
 }

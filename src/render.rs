@@ -61,16 +61,4 @@ impl Layers {
     fn prepare(&self, c: &mut Canvas, assets: &Path, _: Theme) -> Result<(), String> {
         self.load(c, assets)
     }
-
-    fn paint(&self, c: &mut Canvas, t: Theme, timing: SceneFrame) -> Result<(), String> {
-        let [w, h] = timing.output;
-        let [dw, dh] = timing.design;
-        c.fill([0., 0., w, h], 0., t.bg);
-        let scale = (w / dw).min(h / dh);
-        c.transform((w - dw * scale) / 2., (h - dh * scale) / 2., scale, 0.);
-        if dw != w || dh != h {
-            c.clip([0., 0., dw, dh]);
-        }
-        self.draw(c, t, timing.local, timing.fps)
-    }
 }

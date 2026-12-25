@@ -9,6 +9,7 @@
 @public
     CGContextRef ctx;
     CGColorSpaceRef rgb;
+    NSCache *effects;
     NSMutableDictionary *faces, *lines, *images, *panels;
 }
 @end
@@ -20,6 +21,9 @@
         lines = [NSMutableDictionary dictionary];
         images = [NSMutableDictionary dictionary];
         panels = [NSMutableDictionary dictionary];
+        effects = [NSCache new];
+        effects.totalCostLimit = 32 * 1024 * 1024;
+        effects.countLimit = 32;
     }
     return self;
 }
@@ -31,10 +35,10 @@
 
 static inline TFCanvas *canvas(void *ptr) { return (__bridge TFCanvas *)ptr; }
 
-void *tf_canvas(uint32_t w, uint32_t h) {
+void *tf_canvas(uint32_t w, uint32_t h, uint8_t *pixels) {
     @autoreleasepool {
         TFCanvas *c = [TFCanvas new];
-        c->ctx = CGBitmapContextCreate(NULL, w, h, 8, (size_t)w * 4, c->rgb,
+        c->ctx = CGBitmapContextCreate(pixels, w, h, 8, (size_t)w * 4, c->rgb,
             kCGBitmapByteOrder32Little | kCGImageAlphaPremultipliedFirst);
         if (!c->ctx) return NULL;
         CGContextTranslateCTM(c->ctx, 0, h);
@@ -79,6 +83,71 @@ bool tf_font(void *ptr, const char *path, uint32_t weight) {
         return valid;
     }
 }
+// Resolve local browser defaults by PostScript name. Core Text silently
+// substitutes another face if a requested font isn't available.
+bool tf_named_font(void *ptr, const char *name, uint32_t key) {
+    @autoreleasepool {
+        TFCanvas *c = canvas(ptr);
+        if (c->faces[@(key)]) return true;
+        NSString *wanted = @(name);
+        CTFontRef face = CTFontCreateWithName((__bridge CFStringRef)wanted, 48, NULL);
+        if (!face) return false;
+        NSString *actual = CFBridgingRelease(CTFontCopyPostScriptName(face));
+        bool valid = [wanted isEqualToString:actual];
+        if (valid) c->faces[@(key)] = (__bridge id)face;
+        CFRelease(face);
+        return valid;
+    }
+}
+
+// Keep the optical-size axis automatic when the line is resized. Core Text
+// otherwise clamps or ignores an unsupported variation without an error.
+bool tf_variable_face(void *ptr, uint32_t key, uint32_t weight, uint32_t target) {
+    @autoreleasepool {
+        TFCanvas *c = canvas(ptr);
+        if (c->faces[@(target)]) return true;
+        CTFontRef base = (__bridge CTFontRef)c->faces[@(key)];
+        if (!base) return false;
+        NSNumber *tag = @((uint32_t)'wght');
+        NSArray *axes = CFBridgingRelease(CTFontCopyVariationAxes(base));
+        for (NSDictionary *axis in axes) {
+            if (![axis[(__bridge id)kCTFontVariationAxisIdentifierKey] isEqual:tag]) continue;
+            if (weight < [axis[(__bridge id)kCTFontVariationAxisMinimumValueKey] doubleValue] ||
+                weight > [axis[(__bridge id)kCTFontVariationAxisMaximumValueKey] doubleValue]) return false;
+            NSDictionary *attrs = @{(__bridge id)kCTFontVariationAttribute: @{tag: @(weight)}};
+            CTFontDescriptorRef desc = CTFontDescriptorCreateWithAttributes((__bridge CFDictionaryRef)attrs);
+            CTFontRef face = CTFontCreateCopyWithAttributes(base, 48, NULL, desc);
+            CFRelease(desc);
+            if (!face) return false;
+            c->faces[@(target)] = CFBridgingRelease(face);
+            return true;
+        }
+        return false;
+    }
+}
+
+// Keep digit variants local to this canvas. The derived face never replaces
+// the proportional face used elsewhere in the same composition.
+bool tf_tabular_face(void *ptr, uint32_t key, uint32_t target) {
+    @autoreleasepool {
+        TFCanvas *c = canvas(ptr);
+        if (c->faces[@(target)]) return true;
+        CTFontRef base = (__bridge CTFontRef)c->faces[@(key)];
+        if (!base) return false;
+        NSDictionary *feature = @{
+            (__bridge id)kCTFontOpenTypeFeatureTag: @"tnum",
+            (__bridge id)kCTFontOpenTypeFeatureValue: @1
+        };
+        NSDictionary *attrs = @{(__bridge id)kCTFontFeatureSettingsAttribute: @[feature]};
+        CTFontDescriptorRef descriptor = CTFontDescriptorCreateWithAttributes((__bridge CFDictionaryRef)attrs);
+        CTFontRef variant = CTFontCreateCopyWithAttributes(base, 48, NULL, descriptor);
+        CFRelease(descriptor);
+        if (!variant) return false;
+        c->faces[@(target)] = CFBridgingRelease(variant);
+        return true;
+    }
+}
+
 static CGColorRef colour(TFCanvas *c, uint32_t rgb, double alpha) {
     CGFloat channels[] = { ((rgb >> 16) & 255) / 255., ((rgb >> 8) & 255) / 255., (rgb & 255) / 255., alpha };
     return CGColorCreate(c->rgb, channels);
@@ -125,6 +194,67 @@ static CTLineRef lineFor(TFCanvas *c, NSString *s, double size, uint32_t weight,
     return (__bridge CTLineRef)line;
 }
 
+// The layout box need not enclose ink (negative tracking and overhangs
+// are common). Use actual glyph bounds to limit transparency allocations.
+bool tf_text_bounds(void *ptr, const uint8_t *bytes, size_t len, double size, uint32_t key,
+                    double tracking, uint32_t ink, double anchor, double *out) {
+    @autoreleasepool {
+        NSString *s = [[NSString alloc] initWithBytes:bytes length:len encoding:NSUTF8StringEncoding];
+        CTLineRef line = lineFor(canvas(ptr), s, size, key, tracking, ink, ink);
+        CGRect rect = CTLineGetImageBounds(line, NULL);
+        if (CGRectIsNull(rect) || CGRectIsInfinite(rect)) return false;
+        out[0] = rect.origin.x - anchor * CTLineGetTypographicBounds(line, NULL, NULL, NULL);
+        out[1] = -CGRectGetMaxY(rect);
+        out[2] = rect.size.width;
+        out[3] = rect.size.height;
+        return true;
+    }
+}
+
+// JS Range indices and Core Text string indices both count UTF-16 units.
+bool tf_text_offsets(void *ptr, const uint8_t *bytes, size_t len, double size, uint32_t key,
+                     double tracking, double *offsets, size_t count, double *xHeight) {
+    @autoreleasepool {
+        TFCanvas *c = canvas(ptr);
+        NSString *s = [[NSString alloc] initWithBytes:bytes length:len encoding:NSUTF8StringEncoding];
+        if (!s || count != s.length + 1) return false;
+        CTLineRef line = lineFor(c, s, size, key, tracking, 0, 0);
+        // Caret stops fall halfway through tracking and kerning. Use actual
+        // run positions for advances, reserving caret stops for ligatures.
+        for (NSUInteger i = 0; i < s.length; ++i) offsets[i] = NAN;
+        CFArrayRef glyphs = CTLineGetGlyphRuns(line);
+        for (CFIndex r = 0; r < CFArrayGetCount(glyphs); ++r) {
+            CTRunRef run = CFArrayGetValueAtIndex(glyphs, r);
+            for (CFIndex i = 0; i < CTRunGetGlyphCount(run); ++i) {
+                CFIndex index;
+                CGPoint position;
+                CTRunGetStringIndices(run, CFRangeMake(i, 1), &index);
+                CTRunGetPositions(run, CFRangeMake(i, 1), &position);
+                if (index >= 0 && index < (CFIndex)s.length && isnan(offsets[index]))
+                    offsets[index] = position.x;
+            }
+        }
+        for (NSUInteger i = 0; i < s.length; ++i)
+            if (isnan(offsets[i])) offsets[i] = CTLineGetOffsetForStringIndex(line, (CFIndex)i, NULL);
+        offsets[s.length] = CTLineGetTypographicBounds(line, NULL, NULL, NULL);
+        CTLineRef sample = lineFor(c, @"x", size, key, 0, 0, 0);
+        CFArrayRef runs = CTLineGetGlyphRuns(sample);
+        if (!CFArrayGetCount(runs)) return false;
+        CTRunRef run = CFArrayGetValueAtIndex(runs, 0);
+        CTFontRef font = CFDictionaryGetValue(CTRunGetAttributes(run), kCTFontAttributeName);
+        if (!font) return false;
+        *xHeight = CTFontGetXHeight(font);
+        return true;
+    }
+}
+
+void tf_font_metrics(void *ptr, double size, uint32_t key, double *metrics) {
+    @autoreleasepool {
+        CTLineRef line = lineFor(canvas(ptr), @"Hg", size, key, 0, 0, 0);
+        CTLineGetTypographicBounds(line, &metrics[0], &metrics[1], &metrics[2]);
+    }
+}
+
 double tf_text(void *ptr, const uint8_t *bytes, size_t len, double size, uint32_t weight,
                double tracking, uint32_t ink, uint32_t accent, double x, double baseline, bool draw) {
     @autoreleasepool {
@@ -144,6 +274,16 @@ void tf_remove_image(void *ptr, const char *key) {
     @autoreleasepool { [canvas(ptr)->images removeObjectForKey:@(key)]; }
 }
 
+bool tf_image_size(void *ptr, const char *key, double *size) {
+    @autoreleasepool {
+        CGImageRef image = (__bridge CGImageRef)canvas(ptr)->images[@(key)];
+        if (!image) return false;
+        size[0] = CGImageGetWidth(image);
+        size[1] = CGImageGetHeight(image);
+        return size[0] > 0 && size[1] > 0;
+    }
+}
+
 bool tf_load_image(void *ptr, const char *key, const char *path) {
     @autoreleasepool {
         TFCanvas *c = canvas(ptr);
@@ -152,6 +292,14 @@ bool tf_load_image(void *ptr, const char *key, const char *path) {
         CGImageSourceRef src = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
         if (!src) return false;
         NSDictionary *info = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(src, 0, NULL));
+        // ImageIO's first raw frame ignores EXIF rotation and animation.
+        // Let the project browser handle these on a Remotion export.
+        if (strncmp(key, "react:", 6) == 0 &&
+            (CGImageSourceGetCount(src) != 1 ||
+             [info[(__bridge id)kCGImagePropertyOrientation] integerValue] > 1)) {
+            CFRelease(src);
+            return false;
+        }
         size_t width = [info[(__bridge id)kCGImagePropertyPixelWidth] unsignedIntegerValue];
         size_t height = [info[(__bridge id)kCGImagePropertyPixelHeight] unsignedIntegerValue];
         if (!width || !height || width > 8192 || height > 8192 || width * height > 33554432) {
@@ -162,6 +310,26 @@ bool tf_load_image(void *ptr, const char *key, const char *path) {
         CGImageRef image = CGImageSourceCreateImageAtIndex(src, 0, (__bridge CFDictionaryRef)opts);
         CFRelease(src);
         if (!image) return false;
+        // ImageIO may discard a decoded PNG between draws under pressure.
+        // Keep a ready-to-blit canvas-format copy for large animated images.
+        // At most four 16 MiB copies live per worker, and update_images
+        // evicts a source as soon as it leaves the composition.
+        if (strncmp(key, "react:", 6) == 0 && c->images.count < 4 &&
+            width * height >= 262144 && width * height <= 4194304) {
+            CGContextRef tile = CGBitmapContextCreate(NULL, width, height, 8, width * 4, c->rgb,
+                kCGBitmapByteOrder32Little | kCGImageAlphaPremultipliedFirst);
+            if (tile) {
+                CGContextSetBlendMode(tile, kCGBlendModeCopy);
+                CGContextSetInterpolationQuality(tile, kCGInterpolationNone);
+                CGContextDrawImage(tile, CGRectMake(0, 0, width, height), image);
+                CGImageRef decoded = CGBitmapContextCreateImage(tile);
+                CGContextRelease(tile);
+                if (decoded) {
+                    CGImageRelease(image);
+                    image = decoded;
+                }
+            }
+        }
         c->images[@(key)] = CFBridgingRelease(image);
         return true;
     }
@@ -224,6 +392,42 @@ void tf_transform(void *ptr, double x, double y, double scale, double angle) {
 }
 void tf_clip(void *ptr, double x, double y, double w, double h) {
     CGContextClipToRect(canvas(ptr)->ctx, CGRectMake(x,y,w,h));
+}
+bool tf_concat(void *ptr, const double *m) {
+    CGContextRef g = canvas(ptr)->ctx;
+    CGAffineTransform matrix = CGAffineTransformMake(m[0],m[1],m[2],m[3],m[4],m[5]);
+    CGAffineTransform t = CGAffineTransformConcat(matrix, CGContextGetCTM(g));
+    // Bound the cumulative transform, including nested SVG viewports.
+    if (!(fabs(t.a) <= 4096 && fabs(t.b) <= 4096 && fabs(t.c) <= 4096 && fabs(t.d) <= 4096 &&
+          fabs(t.tx) <= 1e7 && fabs(t.ty) <= 1e7)) return false;
+    CGContextConcatCTM(g, matrix);
+    return true;
+}
+void tf_rounded_clip(void *ptr, double x, double y, double w, double h, double r) {
+    CGContextRef g = canvas(ptr)->ctx;
+    addRect(g, CGRectMake(x,y,w,h), r);
+    CGContextClip(g);
+}
+bool tf_gradient(void *ptr, const double *line, const double *rgba, const double *at, size_t count) {
+    TFCanvas *c = canvas(ptr);
+    CGGradientRef gradient = CGGradientCreateWithColorComponents(c->rgb, rgba, at, count);
+    if (!gradient) return false;
+    CGContextDrawLinearGradient(c->ctx, gradient, CGPointMake(line[0], line[1]),
+        CGPointMake(line[2], line[3]), kCGGradientDrawsBeforeStartLocation | kCGGradientDrawsAfterEndLocation);
+    CGGradientRelease(gradient);
+    return true;
+}
+void tf_ellipse(void *ptr, double x, double y, double w, double h, uint32_t rgb, double stroke) {
+    CGContextRef g = canvas(ptr)->ctx;
+    CGFloat red = ((rgb>>16)&255)/255., green = ((rgb>>8)&255)/255., blue = (rgb&255)/255.;
+    if (stroke > 0) {
+        CGContextSetLineWidth(g, stroke);
+        CGContextSetRGBStrokeColor(g, red, green, blue, 1);
+        CGContextStrokeEllipseInRect(g, CGRectMake(x,y,w,h));
+    } else {
+        CGContextSetRGBFillColor(g, red, green, blue, 1);
+        CGContextFillEllipseInRect(g, CGRectMake(x,y,w,h));
+    }
 }
 void tf_shadow(void *ptr, double offset, double blur, uint32_t rgb, double opacity) {
     TFCanvas *c = canvas(ptr);
@@ -299,6 +503,18 @@ bool tf_png(void *ptr, const char *path) {
     }
 }
 
+// Clip to device pixel boundaries with a guard for antialiasing. A normal
+// CSS clip would itself add a partially transparent edge to this layer.
+void tf_clip_surface(void *ptr, const double *bounds) {
+    CGContextRef g = canvas(ptr)->ctx;
+    CGAffineTransform t = CGContextGetCTM(g);
+    if (t.b || t.c || !t.a || !t.d) return;
+    CGRect rect = CGRectMake(bounds[0], bounds[1], bounds[2], bounds[3]);
+    CGRect device = CGRectIntegral(CGContextConvertRectToDeviceSpace(g, rect));
+    if (CGRectIsInfinite(device) || CGRectIsNull(device)) return;
+    CGContextClipToRect(g, CGContextConvertRectToUserSpace(g, CGRectInset(device, -2, -2)));
+}
+
 void tf_begin(void *ptr, double opacity) {
     CGContextRef g = canvas(ptr)->ctx;
     CGContextSaveGState(g);
@@ -346,3 +562,8 @@ void tf_panel(void *ptr, double x, double y, double w, double h, double r,
         CGContextRestoreGState(g);
     }
 }
+
+#include "path.h"
+#include "effects.h"
+#include "filters.h"
+#include "projective.h"

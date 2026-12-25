@@ -8,8 +8,12 @@ fn main() {
     );
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     println!("cargo:rerun-if-changed=native/track.h");
+    println!("cargo:rerun-if-changed=native/path.h");
+    println!("cargo:rerun-if-changed=native/effects.h");
+    println!("cargo:rerun-if-changed=native/filters.h");
+    println!("cargo:rerun-if-changed=native/projective.h");
     let mut objects = vec![];
-    for name in ["graphics", "encoder", "media"] {
+    for name in ["graphics", "encoder", "media", "buffer"] {
         let src = format!("native/{name}.m");
         let object = out.join(format!("{name}.o"));
         println!("cargo:rerun-if-changed={src}");
@@ -45,6 +49,7 @@ fn main() {
     println!("cargo:rustc-link-lib=static=tide_native");
     println!("cargo:rustc-link-lib=objc");
     for framework in [
+        "Accelerate",
         "CoreFoundation",
         "Foundation",
         "CoreText",

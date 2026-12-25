@@ -1,6 +1,6 @@
 //! Optional codec-matched path for comparison and Macs without a hardware
 //! H.264 encoder. FFmpeg reads packed BGRA on stdin, with no intermediate frames.
-use crate::{Composition, movie::Scratch};
+use crate::movie::Scratch;
 use std::{
     io::Write,
     path::Path,
@@ -13,9 +13,9 @@ pub(crate) struct Software {
 }
 
 impl Software {
-    pub fn new(out: &Path, comp: &Composition) -> Result<Self, String> {
+    pub fn new(out: &Path, width: u32, height: u32, fps: u32) -> Result<Self, String> {
         let tmp = Scratch::new(out)?;
-        let size = format!("{}x{}", comp.width, comp.height);
+        let size = format!("{width}x{height}");
         let child = Command::new("ffmpeg")
             .current_dir(tmp.path())
             .args([
@@ -30,7 +30,7 @@ impl Software {
                 "-video_size",
                 &size,
                 "-framerate",
-                &comp.fps.to_string(),
+                &fps.to_string(),
                 "-i",
                 "pipe:0",
                 "-an",

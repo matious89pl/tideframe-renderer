@@ -62,13 +62,43 @@ static bool validSize(CGSize size) {
            size.width * size.height <= 33554432;
 }
 
+// VideoToolbox gives our sRGB exports a QuickTime ICC profile (1,13,1).
+// For opaque BGRA its RGB values already match the canvas. Use the named
+// sRGB space so Core Graphics can skip color matching on transformed draws.
+// Compare the actual decoded profile, not just the file's transfer tags.
+static bool matchesCanvas(CGImageRef image) {
+    if (CGImageGetBitsPerComponent(image) != 8 ||
+        CGImageGetAlphaInfo(image) != kCGImageAlphaNoneSkipFirst) return false;
+    static CGColorSpaceRef videoSRGB;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSDictionary *tags = @{
+            (__bridge id)kCVImageBufferColorPrimariesKey: (__bridge id)kCVImageBufferColorPrimaries_ITU_R_709_2,
+            (__bridge id)kCVImageBufferTransferFunctionKey: (__bridge id)kCVImageBufferTransferFunction_sRGB,
+            (__bridge id)kCVImageBufferYCbCrMatrixKey: (__bridge id)kCVImageBufferYCbCrMatrix_ITU_R_709_2,
+        };
+        videoSRGB = CVImageBufferCreateColorSpaceFromAttachments((__bridge CFDictionaryRef)tags);
+    });
+    CGColorSpaceRef space = CGImageGetColorSpace(image);
+    return videoSRGB && space && CFEqual(space, videoSRGB);
+}
+
 // Track transforms use a top-left origin. Draw them between two Y flips and
 // normalize the bounding box even for rotations with missing translation.
 static CGImageRef upright(CVPixelBufferRef buffer, CGAffineTransform transform) {
     CGImageRef image = NULL;
     if (!buffer || VTCreateCGImageFromCVPixelBuffer(buffer, NULL, &image) || !image)
         return NULL;
-    if (CGAffineTransformIsIdentity(transform)) return image;
+    if (CGAffineTransformIsIdentity(transform)) {
+        if (!matchesCanvas(image)) return image;
+        CGColorSpaceRef rgb = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+        if (!rgb) return image;
+        CGImageRef copy = CGImageCreateCopyWithColorSpace(image, rgb);
+        CGColorSpaceRelease(rgb);
+        if (!copy) return image;
+        CGImageRelease(image);
+        return copy;
+    }
     CGRect source = CGRectMake(0, 0, CGImageGetWidth(image), CGImageGetHeight(image));
     CGRect bounds = CGRectApplyAffineTransform(source, transform);
     CGImageRef result = NULL;

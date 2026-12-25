@@ -1,12 +1,23 @@
 # Tideframe
 
-> An MIT-licensed Rust CLI for turning editable JSON motion graphics into PNG stills and H.264 MP4s on Apple Silicon Macs. A coding agent can author and revise the scene. Rendering runs locally without a browser.
+> An MIT-licensed Rust CLI for rendering JSON motion graphics and trusted Remotion projects to PNG and H.264 MP4 on Apple Silicon Macs. JSON rendering is standalone. Direct React input uses Node and may use the project's browser.
 
-## Start here
+## Existing Remotion projects
+
+Keep the JSX or TSX editable. Tideframe 0.3.0 and later take a project folder or registration entry directly. Verify that `"$HOME/.local/bin/tideframe" --help` lists `inspect PROJECT`. Even inspection runs JavaScript. Use only trusted projects with Node and their dependencies installed.
+
+- [Direct input guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/remotion.md) — source build, inspection, composition IDs, props, local audio and native limits
+- [React title card](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/benchmarks/remotion/title.tsx) — a standalone TSX entry with editable title props
+- [Benchmark report](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/benchmarks.md) — end-to-end export times, output sizes and reproduction steps
+
+Check the final `engine` and any `fallback_reason`. Auto mode can restart the export with the project's Remotion CLI and browser. Use `--engine native` on each command to require the native path.
+
+## Install and try the standalone demo
 
 On an Apple Silicon Mac with macOS 13 or later, the signed installer creates a first clip without a source checkout. Pass a short title as one literal argument. The demo prints paths as JSON.
 
 ```sh
+set -o pipefail
 curl -fsSL https://tideframe.strq.dev/install.sh | bash -s -- --demo 'Hello Motion'
 ```
 
@@ -15,7 +26,7 @@ curl -fsSL https://tideframe.strq.dev/install.sh | bash -s -- --demo 'Hello Moti
 - [Tideframe skill](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/skills/tideframe/SKILL.md) — custom compositions, previews, revisions and batches
 - [README](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/README.md) — prerequisites, copyable prompt and terminal commands
 
-## Authoring
+## Author JSON scenes
 
 - [Rendered examples and downloadable scenes](https://tideframe.strq.dev/llms.txt) — use the JSON links for a local edit
 - [Layer guide](https://raw.githubusercontent.com/matious89pl/tideframe-renderer/main/docs/layers.md) — coordinates, text, keyframes, media, fades and audio

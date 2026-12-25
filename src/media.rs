@@ -18,6 +18,8 @@ unsafe extern "C" {
     -> *mut c_void;
     fn tf_media_close(reader: *mut c_void);
     fn CGImageRelease(image: *mut c_void);
+    fn CGImageGetWidth(image: *mut c_void) -> usize;
+    fn CGImageGetHeight(image: *mut c_void) -> usize;
 }
 
 pub(crate) struct Video {
@@ -75,6 +77,16 @@ impl Video {
 }
 
 impl Frame {
+    pub fn size(&self) -> [f64; 2] {
+        // SAFETY: the retained image is valid and includes track rotation.
+        unsafe {
+            [
+                CGImageGetWidth(self.as_ptr()) as f64,
+                CGImageGetHeight(self.as_ptr()) as f64,
+            ]
+        }
+    }
+
     pub fn as_ptr(&self) -> *mut c_void {
         self.0.as_ptr()
     }

@@ -2,8 +2,10 @@
 """Benchmark Cinema on macOS. Run ./scripts/cargo build --release --locked first.
 
 The default uses the native renderer and ffprobe. --x264 also needs FFmpeg.
-For --remotion, in benchmarks/remotion run npm ci --no-audit --no-fund and
-node node_modules/.bin/remotion browser ensure before starting the benchmark.
+For --react or --remotion run npm ci --no-audit --no-fund in benchmarks/remotion.
+For --remotion also run node node_modules/.bin/remotion browser ensure there.
+Compare fresh processes from launch to finished MP4, using the same JSX entry:
+  ./scripts/bench --video-only --react --remotion --x264 --compact
 No dependencies are installed and no shared caches are removed by this script.
 """
 import argparse
@@ -33,6 +35,7 @@ FRAME = 45
 FPS = 30
 SCENES = [90] * 6
 FRAMES = sum(SCENES)
+COMPACT_QUALITY = 55
 
 
 def read(*cmd):
@@ -76,19 +79,24 @@ def environment(args, browser):
                 "tideframe": read(BINARY, "--version").split()[-1],
                 "ffprobe": read("ffprobe", "-version").split()[2]}
     sizes = {"binary_bytes": BINARY.stat().st_size, "binary_disk_bytes": disk_bytes(BINARY)}
-    settings = {"tideframe-video": {"encoder": "videotoolbox", "bitrate": 8_000_000}}
+    # Record the binary's actual default rate control from its first export.
+    settings = {"tideframe-video": {"encoder": "videotoolbox"}}
     if args.compact:
-        settings["tideframe-compact-video"] = {"encoder": "videotoolbox", "bitrate": 600_000}
+        settings["tideframe-compact-video"] = {"encoder": "videotoolbox", "quality": COMPACT_QUALITY / 100}
     software = {"encoder": "libx264", "preset": "medium", "crf": 16}
     if args.x264:
         settings["tideframe-x264-video"] = software
         versions["ffmpeg"] = read("ffmpeg", "-version").split()[2]
         if "libx264 " not in read("ffmpeg", "-hide_banner", "-encoders"):
             raise ValueError("--x264 needs an FFmpeg build with libx264")
-    if browser:
-        settings["remotion-video"] = dict(software, concurrency=4)
+    if args.react:
+        settings["tideframe-react-video"] = dict(settings["tideframe-video"], engine="native")
+        if args.compact:
+            settings["tideframe-react-compact-video"] = dict(settings["tideframe-compact-video"], engine="native")
+        if args.x264:
+            settings["tideframe-react-x264-video"] = dict(software, engine="native")
+    if browser or args.react:
         versions["node"] = read("node", "--version")
-        versions["browser"] = read(browser, "--version").split()[-1]
         packages = json.loads((BASELINE / "package.json").read_text())["dependencies"]
         for name, pin in packages.items():
             installed = json.loads((DEPS / name / "package.json").read_text())["version"]
@@ -96,8 +104,11 @@ def environment(args, browser):
                 raise ValueError(f"{name} expected {pin}, got {installed}. Run npm ci again.")
             versions[name] = installed
         sizes.update(node_modules_disk_bytes=disk_bytes(DEPS),
-                     browser_subtree_disk_bytes=disk_bytes(DEPS / ".remotion"),
                      node_disk_bytes=disk_bytes(Path(read("node", "-p", "process.execPath"))))
+    if browser:
+        settings["remotion-video"] = dict(software, concurrency=4)
+        versions["browser"] = read(browser, "--version").split()[-1]
+        sizes["browser_subtree_disk_bytes"] = disk_bytes(DEPS / ".remotion")
     commit, dirty = revision()
     return {
         "commit": commit, "dirty": dirty,
@@ -110,32 +121,48 @@ def environment(args, browser):
     }
 
 
-def commands(directory, number, browser, x264, compact=False):
+def commands(directory, number, browser, x264, compact=False, react=False, video_only=False, warm=3):
     """Rotate both task order and the participants within each matched task."""
     tasks = []
     remotion = ["node", "node_modules/.bin/remotion"]
+    entry = BASELINE / "index.jsx"
+    native = ["--comp", "Cinema", "--engine", "native"]
     for width, height in RESOLUTIONS:
         size = f"{width}x{height}"
         group = [(f"tideframe-still-{size}", [BINARY, "still", FIXTURE, str(FRAME),
                                             "OUTPUT", "--assets", "build", "--size", size])]
+        if react:
+            group.append((f"tideframe-react-still-{size}",
+                          [BINARY, "still", entry, str(FRAME), "OUTPUT", *native, "--size", size]))
         if browser:
             group.append((f"remotion-still-{size}", [*remotion, "still", "index.jsx", "Cinema",
                           "OUTPUT", f"--frame={FRAME}", f"--scale={width / 1280:g}"]))
         tasks.append(group)
-    tasks.append([("tideframe-profile", [BINARY, "profile", FIXTURE, "--assets", "build"])])
+    profiles = [("tideframe-profile", [BINARY, "profile", FIXTURE, "--assets", "build"])]
+    if react:
+        profiles.append(("tideframe-react-profile", [BINARY, "profile", entry, *native]))
+    tasks.append(profiles)
     render = [BINARY, "render", FIXTURE, "OUTPUT", "--assets", "build"]
     video = [("tideframe-video", render)]
     if compact:
-        video.append(("tideframe-compact-video", [*render, "--bitrate", "600000"]))
+        video.append(("tideframe-compact-video", [*render, "--quality", str(COMPACT_QUALITY)]))
     if x264:
         video.append(("tideframe-x264-video", [*render, "--encoder", "x264"]))
+    if react:
+        direct = [BINARY, "render", entry, "OUTPUT", *native]
+        video.append(("tideframe-react-video", direct))
+        if compact:
+            video.append(("tideframe-react-compact-video", [*direct, "--quality", str(COMPACT_QUALITY)]))
+        if x264:
+            video.append(("tideframe-react-x264-video", [*direct, "--encoder", "x264"]))
     if browser:
         video.append(("remotion-video", [*remotion, "render", "index.jsx", "Cinema", "OUTPUT",
                       "--scale=1", "--concurrency=4", "--log=verbose", "--codec=h264",
                       "--crf=16", "--x264-preset=medium", "--pixel-format=yuv420p"]))
-    tasks.append(video)
-    for group in rotate(tasks, number):
-        for name, cmd in rotate(group, number):
+    # Measure the first exports before stills and profiles warm up the tools.
+    tasks = [video] if video_only else [video, *tasks]
+    for group in rotate(tasks, number, warm):
+        for name, cmd in rotate(group, number, warm):
             stem = directory / f"{name}-{number}"
             suffix = ".png" if "-still-" in name else ".mp4"
             out = None if name.endswith("-profile") else stem.with_suffix(suffix)
@@ -144,16 +171,21 @@ def commands(directory, number, browser, x264, compact=False):
             yield name, [str(out if arg == "OUTPUT" else arg) for arg in cmd], stem, out
 
 
-def rotate(items, number):
-    offset = number % len(items)
+def rotate(items, number, warm):
+    # When there are more variants than rounds, spread rotations across the
+    # whole list so the reference runs first, last and in between.
+    offset = (round((number % warm) * (len(items) - 1) / (warm - 1))
+              if len(items) > warm else number % len(items))
     return items[offset:] + items[:offset]
 
 
 def verify(path, name):
     """Decode every frame outside the timed interval, rejecting decoder errors."""
-    result = sp.run(["ffprobe", "-v", "error", "-count_frames", "-show_streams", "-of", "json",
+    fields = "stream=codec_name,width,height,pix_fmt,nb_read_frames,avg_frame_rate,start_pts,duration_ts,time_base"
+    result = sp.run(["ffprobe", "-v", "error", "-count_frames", "-show_entries", fields + ":frame=pts", "-of", "json",
                      path], capture_output=True, text=True, check=True)
-    streams = json.loads(result.stdout)["streams"]
+    probe = json.loads(result.stdout)
+    streams = probe["streams"]
     if result.stderr.strip() or len(streams) != 1:
         raise ValueError(f"{path.name} expected one decodable, silent stream. {result.stderr}")
     info = streams[0]
@@ -163,26 +195,40 @@ def verify(path, name):
     else:
         expected = dict(codec_name="h264", width=1280, height=720, pix_fmt="yuv420p",
                         nb_read_frames=str(FRAMES), avg_frame_rate="30/1", start_pts=0)
-        if int(info["duration_ts"]) * Fraction(info["time_base"]) != Fraction(FRAMES, FPS):
+        time_base = Fraction(info["time_base"])
+        if int(info["duration_ts"]) * time_base != Fraction(FRAMES, FPS):
             raise ValueError(f"{path.name} duration must be exactly {FRAMES / FPS:g}s")
+        if len(probe["frames"]) != FRAMES or any(
+                frame["pts"] * time_base != Fraction(i, FPS) for i, frame in enumerate(probe["frames"])):
+            raise ValueError(f"{path.name} expected each presentation timestamp at frame / {FPS}")
     for key, value in expected.items():
         if info.get(key) != value:
             raise ValueError(f"{path.name} expected {key}={value}, got {info.get(key)}")
 
 
 def metrics(name, text, log):
-    if "-still-" in name:
-        return {}
     if name == "remotion-video":
         if not all(token in text.replace(",", " ") for token in
                    ("Using concurrency: 4", "libx264", "-crf 16 ", "-preset medium ")):
             raise ValueError(f"Unexpected Remotion encode settings. Inspect {log}")
+        return {}
+    if "-still-" in name and "-react-" not in name:
         return {}
     # Only export numeric measurements. Keep raw programs' stdout in local logs.
     line = next((s for s in text.splitlines() if s.startswith("{")), "")
     data = json.loads(line)
     if data["frames"] != FRAMES:
         raise ValueError(f"Expected {FRAMES} frames in {log}")
+    if "-react-" in name:
+        if (data["engine"] != "native" or "fallback_reason" in data or data["id"] != "Cinema"
+                or data["fps"] != FPS):
+            raise ValueError(f"Expected native JSX evaluation in {log}")
+        if "-still-" in name:
+            if data["frame"] != FRAME:
+                raise ValueError(f"Expected frame {FRAME} in {log}")
+            return {}
+        if name.endswith("-profile"):
+            return {key: float(data[key]) for key in ("setup_ms", "input_ms", "draw_ms", "wall_ms")}
     if name == "tideframe-profile":
         if data["scene_frames"] != SCENES:
             raise ValueError(f"Unexpected scene lengths in {log}")
@@ -194,11 +240,31 @@ def metrics(name, text, log):
                 "scene_draw_ms": list(map(float, costs))}
     if data["encoder"] != ("x264" if "x264" in name else "videotoolbox"):
         raise ValueError(f"Unexpected encoder in {log}")
-    targets = {"tideframe-video": 8_000_000, "tideframe-compact-video": 600_000}
-    if name in targets and data["bitrate"] != targets[name]:
-        raise ValueError(f"Unexpected VideoToolbox bitrate in {log}")
-    keys = ("draw_ms", "submit_ms", "encode_ms", "mux_ms", "copy_ms", "drain_ms", "setup_ms", "wall_ms")
-    return {key: float(data[key]) for key in keys if data.get(key) is not None}
+    keys = ("input_ms", "draw_ms", "submit_ms", "encode_ms", "mux_ms", "copy_ms", "drain_ms", "setup_ms", "wall_ms")
+    values = {key: float(data[key]) for key in keys if data.get(key) is not None}
+    if data["encoder"] == "videotoolbox":
+        bitrate, quality = data.get("bitrate"), data.get("quality")
+        if bitrate is None and quality is not None and 0 <= quality <= 1:
+            values["quality"] = quality
+        elif quality is None and bitrate is not None and bitrate > 0:
+            values["bitrate"] = bitrate
+        else:
+            raise ValueError(f"Unexpected VideoToolbox rate control in {log}")
+        if "-compact-" in name and quality != COMPACT_QUALITY / 100:
+            raise ValueError(f"Unexpected compact quality in {log}")
+    return values
+
+
+def record_defaults(settings, run):
+    if run["workflow"] not in ("tideframe-video", "tideframe-react-video"):
+        return
+    chosen = {k: run["metrics"][k] for k in ("bitrate", "quality") if k in run["metrics"]}
+    for name in ("tideframe-video", "tideframe-react-video"):
+        if name in settings:
+            previous = {k: settings[name][k] for k in ("bitrate", "quality") if k in settings[name]}
+            if previous and previous != chosen:
+                raise ValueError("VideoToolbox default changed between runs")
+            settings[name].update(chosen)
 
 
 def measure(number, name, cmd, stem, out):
@@ -238,10 +304,47 @@ def medians(runs):
     return summary
 
 
+def video_exports(rows):
+    """Compare only completed movies, using outer process elapsed times."""
+    reference = rows.get("remotion-video")
+    result = {}
+    for name, values in rows.items():
+        if not name.endswith("-video"):
+            continue
+        wall, size = values["wall_ms"], values["output_bytes"]
+        jsx = name == "remotion-video" or "-react-" in name
+        export = dict(input="index.jsx" if jsx else "cinema.json", wall_ms=wall, output_bytes=size)
+        if reference:
+            elapsed = reference["wall_ms"]
+            ratio = size / reference["output_bytes"]
+            export.update(wall_speedup=elapsed / wall, wall_ms_saved=elapsed - wall,
+                          wall_time_saved_pct=100 * (1 - wall / elapsed),
+                          output_size_ratio=ratio, output_bytes_saved_pct=100 * (1 - ratio))
+        result[name] = export
+    return result
+
+
+def print_exports(label, rows):
+    compare = "remotion-video" in rows
+    print(f"\n{label} — process start to finished MP4" + (" vs Remotion" if compare else ""))
+    print(f"{'Workflow':<30} {'Input':<12} {'Seconds':>8} {'Bytes':>12}" +
+          ("   Speedup   Time saved   Size ratio   Bytes saved" if compare else ""))
+    # Show the shared JSX entry before the separate scene renderer.
+    for name in sorted(rows, key=lambda k: (k != "remotion-video", "-react-" not in k, k)):
+        row = rows[name]
+        line = f"{name:<30} {row['input']:<12} {row['wall_ms'] / 1000:8.3f} {row['output_bytes']:12,.0f}"
+        if compare:
+            line += (f" {row['wall_speedup']:8.2f}× {row['wall_time_saved_pct']:11.1f}%"
+                     f" {row['output_size_ratio']:11.3f}× {row['output_bytes_saved_pct']:12.1f}%")
+        print(line)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--warm", type=int, default=3, help="warm rounds after the first (minimum 3)")
-    parser.add_argument("--compact", action="store_true", help="also export at a 600 kbps hardware target")
+    parser.add_argument("--compact", action="store_true", help="also export at VideoToolbox quality 55")
+    parser.add_argument("--video-only", action="store_true", help="skip stills and draw-only profiles")
+    parser.add_argument("--react", action="store_true", help="include native direct JSX evaluation")
     parser.add_argument("--remotion", action="store_true", help="include installed Remotion baseline")
     parser.add_argument("--x264", action="store_true", help="include Tideframe software H.264")
     args = parser.parse_args()
@@ -253,10 +356,10 @@ def main():
         parser.error("run ./scripts/cargo build --release --locked first")
     browser = remotion_browser() if args.remotion else None
     inputs = {"fixture": FIXTURE, "binary": BINARY, "harness": Path(__file__)}
-    if browser:
+    if browser or args.react:
         inputs.update(remotion_source=BASELINE / "index.jsx", lock=BASELINE / "package-lock.json")
     hashes = {k: sha256(v) for k, v in inputs.items()}
-    report = dict(environment(args, browser), sha256=hashes, warm_rounds=args.warm,
+    report = dict(environment(args, browser), sha256=hashes, warm_rounds=args.warm, video_only=args.video_only,
                   still_frame=FRAME, video_size="1280x720", fps=FPS, scene_frames=SCENES,
                   frames=FRAMES, codec="h264", pixel_format="yuv420p", runs=[],
                   notes=[
@@ -264,8 +367,16 @@ def main():
                       "No cache purge. Version checks precede timing. OS and bundler caches can be shared "
                       "across tasks, prior sessions, and warm rounds.",
                       "Wall time includes process startup and /usr/bin/time, excludes verification.",
+                      "Video exports include project loading, drawing, encoding, muxing and process exit. "
+                      "First runs are separate from warm medians. No stage timers are added.",
+                      "Compared with Remotion, speedup is reference wall time divided by workflow wall time. "
+                      "Size ratio is workflow bytes divided by reference bytes. Negative savings mean an increase.",
+                      "JSX workflows use the same index.jsx. The JSON workflow draws the underlying scene directly. "
+                      "Only the x264 workflows match the reference encoder settings.",
                       "RSS from macOS time -lp is not a sum of the process tree.",
-                      "Profile FPS uses in-process draw time, excluding startup, encoding and muxing.",
+                      "Layer profile FPS uses in-process draw time, excluding startup, encoding and muxing.",
+                      "React profile wall time includes evaluating JSX and drawing all frames without encoding.",
+                      "React input_ms is producer wait and parsing time. JavaScript can overlap drawing.",
                       "Disk bytes use du -sk before timing excluding .cache. Executable sizes exclude "
                       "dynamic libraries, system frameworks and external tools.",
                       "node_modules includes its browser subtree. The Node executable is separate.",
@@ -275,18 +386,27 @@ def main():
     directory = Path(tempfile.mkdtemp(dir=base, prefix=time.strftime("%Y%m%d-%H%M%S-")))
     print(f"Output in {directory}", flush=True)
     for number in range(args.warm + 1):
-        for job in commands(directory, number, browser, args.x264, args.compact):
+        for job in commands(directory, number, browser, args.x264, args.compact, args.react,
+                            args.video_only, args.warm):
             row = measure(number, *job)
+            record_defaults(report["video_settings"], row)
             report["runs"].append(row)
             print(f"{number}  {row['workflow']:<30} {row['wall_ms']:9.2f} ms", flush=True)
             (directory / "partial.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     if hashes != {k: sha256(v) for k, v in inputs.items()}:
         raise RuntimeError("Inputs changed during measurement. Repeat the run.")
     report["warm_medians"] = medians(report["runs"])
+    first = {r["workflow"]: r for r in report["runs"] if r["round"] == 0}
+    report["video_exports"] = dict(reference="remotion-video" if browser else None,
+                                   first_run=video_exports(first),
+                                   warm_medians=video_exports(report["warm_medians"]))
     report["commit_at_end"], report["dirty_at_end"] = revision()
     (directory / "partial.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     (directory / "partial.json").replace(directory / "summary.json")
     print("Warm medians", json.dumps(report["warm_medians"], indent=2))
+    print_exports("First invocation", report["video_exports"]["first_run"])
+    print_exports(f"Median of {args.warm} warm runs", report["video_exports"]["warm_medians"])
+    print(f"Report: {directory / 'summary.json'}")
 
 
 if __name__ == "__main__":
